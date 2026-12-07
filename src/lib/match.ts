@@ -75,29 +75,57 @@ export function findSimilarDays(today: string, todaySegs: TodaySegment[], logs: 
   return out.sort((a, b) => a.score - b.score).slice(0, limit);
 }
 
-// 조언: 야외 구간을 우선 보고, "차 안에서" 더웠던 건 보온을 줄이지 않는다
+// 덥거나 추웠던 게 차 안 때문인지: 직접 "차 안에서"라고 했거나, 난방(더움)·에어컨(추움)이 켜져 있었고 "밖에서"라고 하지 않은 경우
+function causedInside(seg: Segment): boolean {
+  const c = seg.comfort ?? 0;
+  if (seg.discomfortAt === 'inside') return true;
+  if (seg.discomfortAt === 'outside' || seg.discomfortAt === 'both') return false;
+  return (c > 0 && seg.vehicleClimate === 'heating') || (c < 0 && seg.vehicleClimate === 'cooling');
+}
+
+// 냉난방 때문에 생긴 일을 한 문장으로 (조언 뒤에 붙인다)
+function climateNote(matches: SegmentMatch[]): string | null {
+  for (const m of matches) {
+    const s = m.past;
+    const c = s.comfort ?? 0;
+    const room = s.place.kind === 'work' ? '사무실' : '실내';
+    if (c > 0 && s.roomClimate === 'heating') return `${s.label}엔 ${room} 난방이 더웠어요. 안에는 얇게 입으세요.`;
+    if (c < 0 && s.roomClimate === 'cooling') return `${s.label}엔 ${room} 에어컨이 추웠어요. 걸칠 옷을 챙기세요.`;
+  }
+  for (const m of matches) {
+    const s = m.past;
+    const c = s.comfort ?? 0;
+    if (c > 0 && s.vehicleClimate === 'heating') return `${s.label} 지하철·버스 난방이 더웠어요.`;
+    if (c < 0 && s.vehicleClimate === 'cooling') return `${s.label} 지하철·버스 에어컨이 추웠어요.`;
+  }
+  return null;
+}
+
+// 조언: 야외 구간을 우선 보고, 차 안이나 실내 때문에 덥거나 추웠던 건 겉옷 두께를 바꾸지 않는다
 export function adviceFor(matches: SegmentMatch[]): string {
   const outdoor = matches.filter((m) => m.past.setting !== 'indoor');
   const ref = outdoor.length ? outdoor : matches;
-  const cold = ref.filter((m) => (m.past.comfort ?? 0) < 0);
-  const hotOutside = ref.filter((m) => (m.past.comfort ?? 0) > 0 && m.past.discomfortAt !== 'inside');
-  const hotInside = ref.filter((m) => (m.past.comfort ?? 0) > 0 && m.past.discomfortAt === 'inside');
+  const cold = ref.filter((m) => (m.past.comfort ?? 0) < 0 && !causedInside(m.past));
+  const coldInside = ref.filter((m) => (m.past.comfort ?? 0) < 0 && causedInside(m.past));
+  const hotOutside = ref.filter((m) => (m.past.comfort ?? 0) > 0 && !causedInside(m.past));
+  const hotInside = ref.filter((m) => (m.past.comfort ?? 0) > 0 && causedInside(m.past));
 
+  let main: string;
   if (cold.length && (hotOutside.length || hotInside.length)) {
-    return '구간마다 달랐어요. 입고 벗기 쉬운 레이어드가 좋아요.';
+    main = '구간마다 달랐어요. 입고 벗기 쉬운 레이어드가 좋아요.';
+  } else if (cold.length) {
+    main = `${cold.map((m) => m.past.label).join('·')}에 추웠어요. 그때보다 한 겹 더 입어보세요.`;
+  } else if (hotOutside.length) {
+    main = `${hotOutside.map((m) => m.past.label).join('·')}에 더웠어요. 한 단계 가볍게 입어보세요.`;
+  } else if (hotInside.length) {
+    main = '밖은 괜찮았고 차 안에서 더웠어요. 벗기 쉬운 아우터가 좋아요.';
+  } else if (coldInside.length) {
+    main = '밖은 괜찮았고 차 안 에어컨이 추웠어요. 얇은 겉옷 하나 챙기세요.';
+  } else {
+    main = '그날 딱 좋았어요. 그대로 입어도 돼요.';
   }
-  if (cold.length) {
-    const where = cold.map((m) => m.past.label).join('·');
-    return `${where}에 추웠어요. 그때보다 한 겹 더 입어보세요.`;
-  }
-  if (hotOutside.length) {
-    const where = hotOutside.map((m) => m.past.label).join('·');
-    return `${where}에 더웠어요. 한 단계 가볍게 입어보세요.`;
-  }
-  if (hotInside.length) {
-    return '밖은 괜찮았고 차 안에서 더웠어요. 벗기 쉬운 아우터가 좋아요.';
-  }
-  return '그날 딱 좋았어요. 그대로 입어도 돼요.';
+  const note = climateNote(matches);
+  return note && !main.includes('차 안') ? `${main} ${note}` : main;
 }
 
 export const comfortInfo = (c?: Comfort) => COMFORT.find((x) => x.value === c);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { HourlyWeather, Place, Segment, Transport } from '../types';
-import { DISCOMFORT, GENERIC_OUTER, TRANSPORT, categoryOf, isVehicle } from '../lib/constants';
+import type { Climate, HourlyWeather, Place, Segment, Transport } from '../types';
+import { CLIMATE, DISCOMFORT, GENERIC_OUTER, TRANSPORT, categoryOf, isVehicle } from '../lib/constants';
 import { askTransport } from '../lib/record';
 import { segmentWeather } from '../lib/weather';
 import { ComfortPicker } from './ComfortPicker';
@@ -32,6 +32,9 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
   const transports = seg.transports ?? [];
   const rode = transports.some(isVehicle);
   const askWhere = rode && seg.comfort != null && seg.comfort !== 0;
+  const vehicleNames = TRANSPORT.filter((t) => isVehicle(t.value) && transports.includes(t.value))
+    .map((t) => t.label)
+    .join('·');
   const isCommute = seg.type === 'commute' || seg.type === 'evening';
   const sameAsRoute =
     transports.length === commuteRoute.length && transports.every((t) => commuteRoute.includes(t));
@@ -39,7 +42,12 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
   const toggleTransport = (t: Transport) => {
     const next = transports.includes(t) ? transports.filter((x) => x !== t) : [...transports, t];
     // 차를 안 탔으면 "어디서" 답은 의미가 없으니 지운다
-    set({ transports: next, discomfortAt: next.some(isVehicle) ? seg.discomfortAt : undefined });
+    const stillRiding = next.some(isVehicle);
+    set({
+      transports: next,
+      discomfortAt: stillRiding ? seg.discomfortAt : undefined,
+      vehicleClimate: stillRiding ? seg.vehicleClimate : undefined,
+    });
   };
 
   const toggleRemoved = (tag: string) =>
@@ -199,6 +207,22 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
         </div>
       )}
 
+      {rode && (
+        <ClimatePicker
+          label={`${vehicleNames} 안은 어땠어요? (선택)`}
+          value={seg.vehicleClimate}
+          onChange={(vehicleClimate) => set({ vehicleClimate })}
+        />
+      )}
+
+      {seg.setting !== 'outdoor' && (
+        <ClimatePicker
+          label={`${seg.place.kind === 'work' ? '사무실' : '실내'}은 어땠어요? (선택)`}
+          value={seg.roomClimate}
+          onChange={(roomClimate) => set({ roomClimate })}
+        />
+      )}
+
       {askWhere && (
         <div className="cat ask-where">
           <span className="label">어디서 그랬어요? (선택)</span>
@@ -269,5 +293,26 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
         </div>
       )}
     </section>
+  );
+}
+
+function ClimatePicker({ label, value, onChange }: { label: string; value?: Climate; onChange: (v?: Climate) => void }) {
+  return (
+    <div className="cat">
+      <span className="label">{label}</span>
+      <div className="chips">
+        {CLIMATE.map((c) => (
+          <button
+            key={c.value}
+            type="button"
+            className="chip"
+            aria-pressed={value === c.value}
+            onClick={() => onChange(value === c.value ? undefined : c.value)}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

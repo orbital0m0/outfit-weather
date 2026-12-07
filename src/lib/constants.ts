@@ -1,4 +1,4 @@
-import type { Category, Comfort, DiscomfortAt, SegmentType, Setting, Transport } from '../types';
+import type { Category, Climate, Comfort, DiscomfortAt, SegmentType, Setting, Transport } from '../types';
 
 export const COMFORT: { value: Comfort; label: string; tone: 'cold' | 'ok' | 'hot' }[] = [
   { value: -2, label: '많이 추움', tone: 'cold' },
@@ -24,6 +24,12 @@ export const DISCOMFORT: { value: DiscomfortAt; label: string }[] = [
   { value: 'outside', label: '밖에서' },
   { value: 'inside', label: '차 안에서' },
   { value: 'both', label: '둘 다' },
+];
+
+export const CLIMATE: { value: Climate; label: string }[] = [
+  { value: 'heating', label: '난방 켜짐' },
+  { value: 'cooling', label: '에어컨 켜짐' },
+  { value: 'off', label: '안 켬' },
 ];
 
 export const CATEGORY_LABEL: Record<Category, string> = {

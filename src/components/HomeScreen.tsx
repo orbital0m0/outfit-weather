@@ -9,6 +9,8 @@ import { segmentFromPreset, weekdayPresets } from '../lib/record';
 import { fetchDayWeather, segmentWeather } from '../lib/weather';
 import type { getStore } from '../lib/db';
 import { OutfitChecklist } from './OutfitChecklist';
+import { RoutineCard } from './RoutineCard';
+import { ExpenseCard } from './ExpenseCard';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
 
@@ -73,6 +75,7 @@ export function HomeScreen({ store, places, settings, onGoRecord }: Props) {
   const [weather, setWeather] = useState<Record<string, DayWeather>>({});
   const [logs, setLogs] = useState<DailyLog[] | null>(null);
   const [draft, setDraft] = useState<OutfitDraft | null | undefined>(undefined);
+  const [showAll, setShowAll] = useState(false);
 
   // 오늘 보여줄 구간: 평일은 기본 4구간, 쉬는 날은 "외출하면"
   const segs = useMemo(() => {
@@ -158,7 +161,7 @@ export function HomeScreen({ store, places, settings, onGoRecord }: Props) {
       ) : similar.length ? (
         <>
           <h3 className="section-title">비슷한 날씨였던 날</h3>
-          {similar.map((m) => {
+          {similar.slice(0, showAll ? similar.length : 1).map((m) => {
             const delta = deltaText(m.feelsDelta);
             return (
               <section key={m.log.date} className="card match-card" aria-label={`${formatDate(m.log.date)} 기록`}>
@@ -178,6 +181,9 @@ export function HomeScreen({ store, places, settings, onGoRecord }: Props) {
                     const extras = [
                       x.past.removedTags.length ? '외투 벗음' : '',
                       x.past.discomfortAt === 'inside' ? '차 안에서' : x.past.discomfortAt === 'both' ? '밖과 차 안 모두' : '',
+                      x.past.vehicleClimate === 'heating' ? '차 안 난방' : x.past.vehicleClimate === 'cooling' ? '차 안 에어컨' : '',
+                      x.past.roomClimate === 'heating' ? `${x.past.place.kind === 'work' ? '사무실' : '실내'} 난방` : '',
+                      x.past.roomClimate === 'cooling' ? `${x.past.place.kind === 'work' ? '사무실' : '실내'} 에어컨` : '',
                     ].filter(Boolean);
                     return (
                       <li key={x.past.id} className="match-row">
@@ -198,6 +204,11 @@ export function HomeScreen({ store, places, settings, onGoRecord }: Props) {
               </section>
             );
           })}
+          {similar.length > 1 && !showAll && (
+            <button type="button" className="link-btn more-btn" onClick={() => setShowAll(true)}>
+              비슷한 날 {similar.length - 1}개 더 보기
+            </button>
+          )}
         </>
       ) : (
         <section className="card" aria-label="옷차림 가이드">
@@ -212,9 +223,12 @@ export function HomeScreen({ store, places, settings, onGoRecord }: Props) {
         </section>
       )}
 
-      <button type="button" className="big-btn" style={{ alignSelf: 'stretch' }} onClick={onGoRecord}>
-        오늘 기록하러 가기
+      <button type="button" className="big-btn" onClick={onGoRecord}>
+        오늘 옷차림 기록하기
       </button>
+
+      <RoutineCard store={store} date={today} routines={settings.routines} />
+      <ExpenseCard store={store} date={today} />
     </>
   );
 }

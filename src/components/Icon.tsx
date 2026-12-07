@@ -27,6 +27,23 @@ const PATHS = {
     </>
   ),
   check: <path d="M5 12.5 10 17l9-10" strokeWidth="2.6" />,
+  todo: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="M8.5 12.2 11 14.7l4.5-5" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </>
+  ),
+  plus: <path d="M12 6v12M6 12h12" />,
+  minus: <path d="M6 12h12" />,
+  x: <path d="M7 7l10 10M17 7 7 17" />,
+  up: <path d="M7 14l5-5 5 5" />,
+  down: <path d="M7 10l5 5 5-5" />,
   left: <path d="M14.5 6 8.5 12l6 6" />,
   right: <path d="M9.5 6l6 6-6 6" />,
 } as const;

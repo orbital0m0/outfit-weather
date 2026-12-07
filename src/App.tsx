@@ -5,21 +5,23 @@ import { toYMD } from './lib/dates';
 import type { Dong } from './lib/dongs';
 import { RecordScreen } from './components/RecordScreen';
 import { HomeScreen } from './components/HomeScreen';
-import { LogList } from './components/LogList';
+import { TodoScreen } from './components/TodoScreen';
+import { ReviewScreen } from './components/ReviewScreen';
 import { Onboarding } from './components/Onboarding';
 import { SettingsScreen } from './components/SettingsScreen';
 import { placeFromDong } from './components/SetupParts';
 import { Icon, type IconName } from './components/Icon';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
-type Tab = 'home' | 'record' | 'list' | 'settings';
+type Tab = 'home' | 'record' | 'todo' | 'review' | 'settings';
 
 const RECENT_LIMIT = 3;
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'home', label: '오늘', icon: 'home' },
-  { id: 'record', label: '기록', icon: 'pen' },
-  { id: 'list', label: '목록', icon: 'list' },
+  { id: 'record', label: '옷차림', icon: 'hanger' },
+  { id: 'todo', label: '할 일', icon: 'todo' },
+  { id: 'review', label: '돌아보기', icon: 'calendar' },
   { id: 'settings', label: '설정', icon: 'sliders' },
 ];
 
@@ -128,17 +130,16 @@ export default function App() {
             onAddPlace={addSavedPlace}
           />
         )}
-        {tab === 'list' && (
-          <>
-            <h1 className="page-title">기록 목록</h1>
-            <LogList
-              store={store}
-              onOpen={(d) => {
-                setDate(d);
-                go('record');
-              }}
-            />
-          </>
+        {tab === 'todo' && <TodoScreen store={store} />}
+        {tab === 'review' && (
+          <ReviewScreen
+            store={store}
+            routines={settings.routines}
+            onOpenLog={(d) => {
+              setDate(d);
+              go('record');
+            }}
+          />
         )}
         {tab === 'settings' && (
           <>

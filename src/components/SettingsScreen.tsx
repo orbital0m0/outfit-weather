@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Place, Settings } from '../types';
 import { DONG_ATTRIBUTION } from '../lib/dongs';
 import { DongSearch } from './DongSearch';
+import { RoutineEditor } from './RoutineEditor';
 import { RouteEditor, TimesEditor, placeFromDong, splitRegion, timesValid } from './SetupParts';
 
 interface Props {
@@ -32,6 +33,11 @@ export function SettingsScreen({ places, settings, onPlace, onRemoveWork, onSett
           <p className="sub">회사를 등록하지 않으면 점심·낮 구간도 집 동네 날씨로 봐요.</p>
         )}
         <p className="sub">바꾼 동네는 앞으로의 기록부터 적용돼요. 이미 저장한 기록은 그때 동네 날씨 그대로 남아요.</p>
+      </section>
+
+      <section className="card">
+        <h3>하루 루틴</h3>
+        <RoutineEditor value={settings.routines} onChange={(routines) => onSettings({ ...settings, routines })} />
       </section>
 
       <section className="card">

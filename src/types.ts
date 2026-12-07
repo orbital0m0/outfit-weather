@@ -9,6 +9,7 @@ export type SegmentType = 'commute' | 'lunch' | 'day' | 'evening' | 'outing' | '
 export type Transport = 'walk' | 'subway' | 'bus' | 'car';
 export type Setting = 'outdoor' | 'indoor' | 'mixed';
 export type DiscomfortAt = 'outside' | 'inside' | 'both'; // 어디서 덥거나 추웠는지
+export type Climate = 'heating' | 'cooling' | 'off'; // 지하철·버스·사무실 냉난방
 
 export interface Place {
   key: PlaceKey;
@@ -52,6 +53,8 @@ export interface Segment {
   comfort?: Comfort; // 저장 시 필수
   transports?: Transport[]; // 여러 개 선택 가능 (도보 + 지하철 등)
   discomfortAt?: DiscomfortAt; // 덥거나 추웠을 때만, 차를 탄 구간에서만 물어봄
+  vehicleClimate?: Climate; // 지하철·버스·차 안 냉난방 (차를 탄 구간)
+  roomClimate?: Climate; // 사무실 등 실내 냉난방 (실내 구간)
   correction?: WeatherCorrection; // 있으면 매칭에 우선 사용
 }
 
@@ -78,6 +81,7 @@ export interface Settings {
   recordMode: 'photo' | 'memo'; // 기본 기록 방식
   commuteTransports: Transport[]; // 평소 출퇴근 경로 → 출근길·밤 구간 기본값
   weekdayTimes: Record<WeekdaySegment, { start: string; end: string }>; // 평일 구간 기본 시간
+  routines: RoutineItem[]; // 하루 루틴 목록
 }
 
 export interface OutfitDraftItem {
@@ -93,4 +97,53 @@ export interface OutfitDraft {
   date: string;
   sourceLogId: string; // 선택한 카드(과거 기록)의 날짜
   items: OutfitDraftItem[];
+}
+
+// ── 하루 루틴 ──────────────────────────────
+export interface RoutineItem {
+  id: string;
+  title: string; // '아침 햇빛 10분 + 따뜻한 물'
+  hint?: string; // '연재 한 편 또는 앱 업데이트 하나'
+  counter?: string; // 횟수를 세는 항목 이름 ('따뜻한 물')
+  unit?: string; // 횟수 단위 ('잔'), 없으면 '번'
+  fields?: string[]; // 적는 칸 ('오늘 해낸 것', '고마운 사람', '내일의 나에게')
+  note?: string; // 한 줄 메모 칸 안내 ('무엇을 발행했나요')
+}
+
+export interface RoutineEntry {
+  done: boolean;
+  count?: number;
+  fields?: string[];
+  note?: string;
+}
+
+export interface RoutineDay {
+  date: string;
+  items: Record<string, RoutineEntry>; // RoutineItem.id → 기록
+}
+
+// ── 주간 할 일 ──────────────────────────────
+export interface TodoItem {
+  id: string;
+  text: string;
+  done: boolean;
+  carriedFrom?: string; // 지난주에서 넘어온 경우 그 주의 시작일
+  moved?: boolean; // 다음 주로 넘긴 항목
+}
+
+export interface TodoWeek {
+  weekStart: string; // 그 주 월요일 '2026-12-07'
+  items: TodoItem[];
+}
+
+// ── 지출 ──────────────────────────────
+export type ExpenseCategory = 'food' | 'cafe' | 'transport' | 'living' | 'shopping' | 'leisure' | 'etc';
+
+export interface Expense {
+  id: string;
+  date: string;
+  amount: number; // 원
+  category: ExpenseCategory;
+  memo?: string;
+  createdAt: string;
 }
