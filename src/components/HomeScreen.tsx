@@ -9,6 +9,8 @@ import { segmentFromPreset, weekdayPresets } from '../lib/record';
 import { fetchDayWeather, segmentWeather } from '../lib/weather';
 import type { getStore } from '../lib/db';
 import { OutfitChecklist } from './OutfitChecklist';
+import { FeelCard } from './FeelCard';
+import { insideFeel, outdoorFeel, roomFeel } from '../lib/feel';
 import { RoutineCard } from './RoutineCard';
 import { ExpenseCard } from './ExpenseCard';
 
@@ -19,6 +21,7 @@ interface Props {
   places: Place[];
   settings: Settings;
   onGoRecord: () => void;
+  onSettings: (s: Settings) => void;
 }
 
 function Thumb({ blob }: { blob?: Blob }) {
@@ -33,7 +36,7 @@ function Thumb({ blob }: { blob?: Blob }) {
 }
 
 // 하루 온도선: 구간별 체감온도를 점으로 찍고 이어서, 하루 중 언제 춥고 따뜻한지 한눈에 보여준다
-function DayLine({ segs, todaySegs }: { segs: Segment[]; todaySegs: TodaySegment[] }) {
+function DayLine({ segs, todaySegs, offset }: { segs: Segment[]; todaySegs: TodaySegment[]; offset: number | null }) {
   const values = segs.map((s) => todaySegs.find((t) => t.seg.id === s.id)?.wx);
   const feels = values.filter((v): v is NonNullable<typeof v> => !!v).map((v) => v.feelsLike);
   const lo = Math.min(...feels);
@@ -58,6 +61,7 @@ function DayLine({ segs, todaySegs }: { segs: Segment[]; todaySegs: TodaySegment
             <div className="strip-plot">{wx && <span className="strip-dot" style={{ top: y(wx.feelsLike) }} />}</div>
             <span className="strip-feels">{wx ? `${wx.feelsLike}°` : '…'}</span>
             <span className="strip-temp">{wx ? `기온 ${wx.temp}°` : ''}</span>
+            {wx && offset != null && s.setting !== 'indoor' && <span className="strip-mine">나에게 {Math.round(wx.feelsLike + offset)}°</span>}
             <span className="strip-name">{s.label}</span>
             <span className="strip-time">{s.start}</span>
             {s.setting === 'indoor' && <span className="strip-tag">실내</span>}
@@ -69,7 +73,7 @@ function DayLine({ segs, todaySegs }: { segs: Segment[]; todaySegs: TodaySegment
   );
 }
 
-export function HomeScreen({ store, places, settings, onGoRecord }: Props) {
+export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: Props) {
   const today = toYMD(new Date());
   const rest = isRestDay(today);
   const [weather, setWeather] = useState<Record<string, DayWeather>>({});
@@ -103,6 +107,10 @@ export function HomeScreen({ store, places, settings, onGoRecord }: Props) {
   const ready = todaySegs.length === segs.length;
   const sample = Object.values(weather).some((w) => w.source === 'sample');
   const loggedCount = logs?.filter((l) => l.status === 'logged').length ?? 0;
+  const outdoor = useMemo(() => outdoorFeel(logs ?? [], settings.coldSensitivity), [logs, settings.coldSensitivity]);
+  const inside = useMemo(() => insideFeel(logs ?? []), [logs]);
+  const room = useMemo(() => roomFeel(logs ?? []), [logs]);
+  const showMine = Math.abs(outdoor.offset) >= 1 && (outdoor.count > 0 || !!settings.coldSensitivity);
   const similar: DayMatch[] = ready && logs ? findSimilarDays(today, todaySegs, logs) : [];
   const rainy = todaySegs.some((t) => t.wx.rain);
   const outdoorFeels = todaySegs.filter((t) => t.seg.setting !== 'indoor').map((t) => t.wx.feelsMin);
@@ -137,9 +145,22 @@ export function HomeScreen({ store, places, settings, onGoRecord }: Props) {
           <h3>오늘 바깥 날씨</h3>
           {sample && <span className="badge">예시 날씨</span>}
         </div>
-        <DayLine segs={segs} todaySegs={todaySegs} />
-        <p className="sub">큰 숫자는 체감온도예요.{rainy ? ' 오늘 비 소식이 있어요. 우산을 챙기세요.' : ''}</p>
+        <DayLine segs={segs} todaySegs={todaySegs} offset={showMine ? outdoor.offset : null} />
+        <p className="sub">
+          큰 숫자는 체감온도예요.{showMine ? ' 파란 숫자는 내 기록으로 고친 체감이에요.' : ''}
+          {rainy ? ' 오늘 비 소식이 있어요. 우산을 챙기세요.' : ''}
+        </p>
       </section>
+
+      {logs && (
+        <FeelCard
+          outdoor={outdoor}
+          inside={inside}
+          room={room}
+          sensitivity={settings.coldSensitivity}
+          onSensitivity={(coldSensitivity) => onSettings({ ...settings, coldSensitivity })}
+        />
+      )}
 
       {draft && chosen ? (
         <section className="card match-card picked" aria-label="오늘 옷차림 체크리스트">

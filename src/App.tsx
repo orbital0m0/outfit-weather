@@ -117,7 +117,7 @@ export default function App() {
 
       <div className="page" key={tab} data-dir={dir}>
         {tab === 'home' && (
-          <HomeScreen store={store} places={chipPlaces} settings={settings} onGoRecord={() => go('record', { today: true })} />
+          <HomeScreen store={store} places={chipPlaces} settings={settings} onSettings={changeSettings} onGoRecord={() => go('record', { today: true })} />
         )}
         {tab === 'record' && (
           <RecordScreen

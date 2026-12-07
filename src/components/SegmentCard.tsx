@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Climate, HourlyWeather, Place, Segment, Transport } from '../types';
-import { CLIMATE, DISCOMFORT, GENERIC_OUTER, TRANSPORT, categoryOf, isVehicle } from '../lib/constants';
+import { CLIMATE, CROWD, GENERIC_OUTER, TRANSPORT, categoryOf, isVehicle } from '../lib/constants';
 import { askTransport } from '../lib/record';
 import { segmentWeather } from '../lib/weather';
 import { ComfortPicker } from './ComfortPicker';
@@ -31,7 +31,6 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
 
   const transports = seg.transports ?? [];
   const rode = transports.some(isVehicle);
-  const askWhere = rode && seg.comfort != null && seg.comfort !== 0;
   const vehicleNames = TRANSPORT.filter((t) => isVehicle(t.value) && transports.includes(t.value))
     .map((t) => t.label)
     .join('·');
@@ -47,6 +46,8 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
       transports: next,
       discomfortAt: stillRiding ? seg.discomfortAt : undefined,
       vehicleClimate: stillRiding ? seg.vehicleClimate : undefined,
+      insideComfort: stillRiding ? seg.insideComfort : undefined,
+      crowd: next.some((x) => x === 'subway' || x === 'bus') ? seg.crowd : undefined,
     });
   };
 
@@ -140,15 +141,67 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
         )}
       </div>
 
+      {askTransport(seg) && (
+        <div className="cat">
+          <span className="label">이동수단 (선택, 여러 개 가능)</span>
+          <div className="chips">
+            {TRANSPORT.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                className="chip"
+                aria-pressed={transports.includes(t.value)}
+                onClick={() => toggleTransport(t.value)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {isCommute && transports.length > 0 && !sameAsRoute && (
+            <button type="button" className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => onSaveRoute(transports)}>
+              평소 출퇴근 경로로 저장
+            </button>
+          )}
+          {isCommute && transports.length > 0 && sameAsRoute && (
+            <span className="sub">평소 경로예요. 다른 날만 바꾸면 돼요.</span>
+          )}
+        </div>
+      )}
+
       <div className="cat">
-        <span className="label">이때 어땠어요?</span>
-        <ComfortPicker
-          value={seg.comfort}
-          onChange={(comfort) => set({ comfort, discomfortAt: comfort === 0 ? undefined : seg.discomfortAt })}
-        />
+        <span className="label">{rode ? '밖에서는 어땠어요? (걷고 기다릴 때)' : '이때 어땠어요?'}</span>
+        <ComfortPicker value={seg.comfort} onChange={(comfort) => set({ comfort })} />
         {error && <p className="error">{error}</p>}
       </div>
 
+      {rode && (
+        <div className="inside-box">
+          <span className="inside-title">{vehicleNames} 안</span>
+          <div className="cat">
+            <span className="label">안에서는 어땠어요?</span>
+            <ComfortPicker value={seg.insideComfort} onChange={(insideComfort) => set({ insideComfort })} />
+          </div>
+          {transports.some((t) => t === 'subway' || t === 'bus') && (
+            <div className="cat">
+              <span className="label">사람은요?</span>
+              <div className="chips">
+                {CROWD.map((c) => (
+                  <button
+                    key={c.value}
+                    type="button"
+                    className="chip"
+                    aria-pressed={seg.crowd === c.value}
+                    onClick={() => set({ crowd: seg.crowd === c.value ? undefined : c.value })}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <ClimatePicker label="냉난방은요?" value={seg.vehicleClimate} onChange={(vehicleClimate) => set({ vehicleClimate })} />
+        </div>
+      )}
 
       <div className="cat">
         <span className="label">이 구간에 벗고 있던 옷</span>
@@ -180,67 +233,14 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
         {outers.length === 0 && <span className="sub">위에서 아우터를 고르면 옷 이름으로 표시돼요.</span>}
       </div>
 
-      {askTransport(seg) && (
-        <div className="cat">
-          <span className="label">이동수단 (선택, 여러 개 가능)</span>
-          <div className="chips">
-            {TRANSPORT.map((t) => (
-              <button
-                key={t.value}
-                type="button"
-                className="chip"
-                aria-pressed={transports.includes(t.value)}
-                onClick={() => toggleTransport(t.value)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          {isCommute && transports.length > 0 && !sameAsRoute && (
-            <button type="button" className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => onSaveRoute(transports)}>
-              평소 출퇴근 경로로 저장
-            </button>
-          )}
-          {isCommute && transports.length > 0 && sameAsRoute && (
-            <span className="sub">평소 경로예요. 다른 날만 바꾸면 돼요.</span>
-          )}
-        </div>
-      )}
-
-      {rode && (
-        <ClimatePicker
-          label={`${vehicleNames} 안은 어땠어요? (선택)`}
-          value={seg.vehicleClimate}
-          onChange={(vehicleClimate) => set({ vehicleClimate })}
-        />
-      )}
-
       {seg.setting !== 'outdoor' && (
         <ClimatePicker
-          label={`${seg.place.kind === 'work' ? '사무실' : '실내'}은 어땠어요? (선택)`}
+          label={`${seg.place.kind === 'work' ? '사무실' : '실내'} 냉난방은요? (선택)`}
           value={seg.roomClimate}
           onChange={(roomClimate) => set({ roomClimate })}
         />
       )}
 
-      {askWhere && (
-        <div className="cat ask-where">
-          <span className="label">어디서 그랬어요? (선택)</span>
-          <div className="chips">
-            {DISCOMFORT.map((d) => (
-              <button
-                key={d.value}
-                type="button"
-                className="chip"
-                aria-pressed={seg.discomfortAt === d.value}
-                onClick={() => set({ discomfortAt: seg.discomfortAt === d.value ? undefined : d.value })}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       <div className="divider" />
       <div className="row between">
         <button type="button" className="link-btn" onClick={() => setFixOpen((v) => !v)} aria-expanded={fixOpen}>

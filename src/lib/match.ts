@@ -77,6 +77,8 @@ export function findSimilarDays(today: string, todaySegs: TodaySegment[], logs: 
 
 // 덥거나 추웠던 게 차 안 때문인지: 직접 "차 안에서"라고 했거나, 난방(더움)·에어컨(추움)이 켜져 있었고 "밖에서"라고 하지 않은 경우
 function causedInside(seg: Segment): boolean {
+  // 새 기록은 밖 체감(comfort)과 차 안 체감(insideComfort)을 따로 받으므로 comfort는 밖 기준이다
+  if (seg.insideComfort != null) return false;
   const c = seg.comfort ?? 0;
   if (seg.discomfortAt === 'inside') return true;
   if (seg.discomfortAt === 'outside' || seg.discomfortAt === 'both') return false;
@@ -108,7 +110,10 @@ export function adviceFor(matches: SegmentMatch[]): string {
   const cold = ref.filter((m) => (m.past.comfort ?? 0) < 0 && !causedInside(m.past));
   const coldInside = ref.filter((m) => (m.past.comfort ?? 0) < 0 && causedInside(m.past));
   const hotOutside = ref.filter((m) => (m.past.comfort ?? 0) > 0 && !causedInside(m.past));
-  const hotInside = ref.filter((m) => (m.past.comfort ?? 0) > 0 && causedInside(m.past));
+  const hotInside = ref.filter(
+    (m) => ((m.past.comfort ?? 0) > 0 && causedInside(m.past)) || (m.past.insideComfort ?? 0) > 0,
+  );
+  const coldIn = ref.filter((m) => (m.past.insideComfort ?? 0) < 0);
 
   let main: string;
   if (cold.length && (hotOutside.length || hotInside.length)) {
@@ -119,7 +124,7 @@ export function adviceFor(matches: SegmentMatch[]): string {
     main = `${hotOutside.map((m) => m.past.label).join('·')}에 더웠어요. 한 단계 가볍게 입어보세요.`;
   } else if (hotInside.length) {
     main = '밖은 괜찮았고 차 안에서 더웠어요. 벗기 쉬운 아우터가 좋아요.';
-  } else if (coldInside.length) {
+  } else if (coldInside.length || coldIn.length) {
     main = '밖은 괜찮았고 차 안 에어컨이 추웠어요. 얇은 겉옷 하나 챙기세요.';
   } else {
     main = '그날 딱 좋았어요. 그대로 입어도 돼요.';

@@ -10,6 +10,8 @@ export type Transport = 'walk' | 'subway' | 'bus' | 'car';
 export type Setting = 'outdoor' | 'indoor' | 'mixed';
 export type DiscomfortAt = 'outside' | 'inside' | 'both'; // 어디서 덥거나 추웠는지
 export type Climate = 'heating' | 'cooling' | 'off'; // 지하철·버스·사무실 냉난방
+export type Crowd = 'low' | 'mid' | 'high'; // 지하철·버스 혼잡도
+export type ColdSensitivity = 'cold' | 'normal' | 'hot'; // 추위·더위 타는 정도 (스스로 답한 값)
 
 export interface Place {
   key: PlaceKey;
@@ -50,9 +52,11 @@ export interface Segment {
   place: Place; // 기록 당시 장소 스냅샷
   setting: Setting;
   removedTags: string[]; // 이 구간에 벗고 있던 옷
-  comfort?: Comfort; // 저장 시 필수
+  comfort?: Comfort; // 차를 탄 구간이면 밖(걷고 기다릴 때) 체감, 아니면 그 구간 체감
+  insideComfort?: Comfort; // 지하철·버스·차 안 체감 (차를 탄 구간)
+  crowd?: Crowd; // 지하철·버스 혼잡도
   transports?: Transport[]; // 여러 개 선택 가능 (도보 + 지하철 등)
-  discomfortAt?: DiscomfortAt; // 덥거나 추웠을 때만, 차를 탄 구간에서만 물어봄
+  discomfortAt?: DiscomfortAt; // (이전 기록) 어디서 덥거나 추웠는지. 지금은 밖/차 안 체감을 따로 받는다
   vehicleClimate?: Climate; // 지하철·버스·차 안 냉난방 (차를 탄 구간)
   roomClimate?: Climate; // 사무실 등 실내 냉난방 (실내 구간)
   correction?: WeatherCorrection; // 있으면 매칭에 우선 사용
@@ -82,6 +86,7 @@ export interface Settings {
   commuteTransports: Transport[]; // 평소 출퇴근 경로 → 출근길·밤 구간 기본값
   weekdayTimes: Record<WeekdaySegment, { start: string; end: string }>; // 평일 구간 기본 시간
   routines: RoutineItem[]; // 하루 루틴 목록
+  coldSensitivity?: ColdSensitivity; // 개인 체감 계산의 시작값
 }
 
 export interface OutfitDraftItem {

@@ -1,4 +1,4 @@
-import type { Category, Climate, Comfort, DiscomfortAt, SegmentType, Setting, Transport } from '../types';
+import type { Category, Climate, ColdSensitivity, Comfort, Crowd, DiscomfortAt, SegmentType, Setting, Transport } from '../types';
 
 export const COMFORT: { value: Comfort; label: string; tone: 'cold' | 'ok' | 'hot' }[] = [
   { value: -2, label: '많이 추움', tone: 'cold' },
@@ -31,6 +31,23 @@ export const CLIMATE: { value: Climate; label: string }[] = [
   { value: 'cooling', label: '에어컨 켜짐' },
   { value: 'off', label: '안 켬' },
 ];
+
+export const CROWD: { value: Crowd; label: string }[] = [
+  { value: 'low', label: '여유' },
+  { value: 'mid', label: '보통' },
+  { value: 'high', label: '꽉 참' },
+];
+
+export const SENSITIVITY: { value: ColdSensitivity; label: string }[] = [
+  { value: 'cold', label: '추위를 많이 타요' },
+  { value: 'normal', label: '보통이에요' },
+  { value: 'hot', label: '더위를 더 타요' },
+];
+
+// 아우터 두께 (0 없음 ~ 4 패딩). 메모에서도 같은 단어를 찾는다.
+export const OUTER_WARMTH: Record<string, number> = {
+  가디건: 1, 자켓: 2, 재킷: 2, 트렌치: 2, 외투: 2, 코트: 3, 경량패딩: 3, 패딩: 4, 롱패딩: 4,
+};
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   top: '상의',

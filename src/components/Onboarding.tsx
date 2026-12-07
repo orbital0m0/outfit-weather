@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { Place, Settings } from '../types';
+import type { ColdSensitivity, Place, Settings } from '../types';
+import { SENSITIVITY } from '../lib/constants';
 import { DONG_ATTRIBUTION } from '../lib/dongs';
 import { DongSearch } from './DongSearch';
 import { RouteEditor, TimesEditor, placeFromDong, splitRegion, timesValid } from './SetupParts';
@@ -18,6 +19,7 @@ export function Onboarding({ settings, onDone }: Props) {
   const [noWork, setNoWork] = useState(false);
   const [route, setRoute] = useState(settings.commuteTransports);
   const [times, setTimes] = useState(settings.weekdayTimes);
+  const [sens, setSens] = useState<ColdSensitivity | undefined>(settings.coldSensitivity);
 
   const canNext = [!!home, !!work || noWork, true, timesValid(times)][step];
   const last = step === STEPS.length - 1;
@@ -25,7 +27,7 @@ export function Onboarding({ settings, onDone }: Props) {
   const finish = () => {
     if (!home) return;
     const places = [home, ...(work && !noWork ? [work] : [])];
-    onDone(places, { ...settings, onboarded: true, commuteTransports: route, weekdayTimes: times });
+    onDone(places, { ...settings, onboarded: true, commuteTransports: route, weekdayTimes: times, coldSensitivity: sens });
   };
 
   return (
@@ -79,6 +81,14 @@ export function Onboarding({ settings, onDone }: Props) {
             여러 개 고를 수 있어요. 매일 출근길·밤 구간에 자동으로 채워지고, 다른 날만 바꾸면 돼요. 건너뛰어도 괜찮아요.
           </p>
           <RouteEditor value={route} onChange={setRoute} />
+          <span className="label">추위는 어떻게 타요?</span>
+          <div className="chips" role="group" aria-label="추위·더위 타는 정도">
+            {SENSITIVITY.map((s) => (
+              <button key={s.value} type="button" className="chip" aria-pressed={sens === s.value} onClick={() => setSens(s.value)}>
+                {s.label}
+              </button>
+            ))}
+          </div>
         </>
       )}
 
