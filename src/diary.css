@@ -1,7 +1,7 @@
 /* 토스 버전 — 플래너 스킨 (리훈 이야기 다이어리 데일리 페이지 느낌)
    하얀 모눈 종이 한 장, 가는 회색 선, 세리프 날짜 "06. 01 / TUESDAY",
    시간 눈금 위 형광펜 막대, 하트 체크(daily check), 미니 달력, 오른쪽 베이지 인덱스 탭.
-   직접 적은 글(옷 목록·메모)만 손글씨, 나머지는 단정한 글꼴. 색은 설정 > 다이어리 색(투톤 4가지).
+   글꼴은 날짜·숫자 세리프 + 나머지 고운돋움 하나로. 색은 설정 > 다이어리 색(투톤 4가지).
    모든 규칙은 [data-flavor='toss'] 아래에만 있어서 개인용 화면에는 영향이 없다. */
 :root[data-flavor='toss'] {
   --c: #8b7fc7;
@@ -37,7 +37,7 @@
 
   --font: 'Gowun Dodum', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --serif: 'Cormorant Garamond', 'Times New Roman', serif;
-  --hand: 'Gaegu', 'Gowun Dodum', cursive;
+  --hand: var(--font);
   --r-lg: 3px;
   --r-md: 4px;
   --r-sm: 3px;
@@ -56,7 +56,8 @@
   background-attachment: local;
   letter-spacing: 0;
 }
-[data-flavor='toss'] .app { padding-right: max(44px, env(safe-area-inset-right, 0px)); gap: 16px; }
+[data-flavor='toss'] .app { gap: 16px; }
+[data-flavor='toss'] .app.has-index { padding-right: max(44px, env(safe-area-inset-right, 0px)); }
 [data-flavor='toss'] .page { gap: 16px; }
 
 /* 월 인덱스: 베이지 탭, 이번 달만 하얗게 튀어나온다 */
@@ -129,7 +130,7 @@
 
 /* ── 입력: 직접 쓰는 곳은 손글씨 ──────────── */
 [data-flavor='toss'] textarea {
-  border-radius: var(--r-md); border-color: var(--line); font-family: var(--hand); font-size: 19px; line-height: 28px; padding: 6px 12px;
+  border-radius: var(--r-md); border-color: var(--line); font-size: 15px; line-height: 28px; padding: 6px 12px;
   background: linear-gradient(transparent 27px, var(--grid) 27px, var(--grid) 28px) 0 6px / 100% 28px, #fff;
 }
 [data-flavor='toss'] .text-input,
@@ -142,7 +143,7 @@
 [data-flavor='toss'] .fix-box,
 [data-flavor='toss'] .inside-box { background: var(--surface-2); border-radius: var(--r-md); }
 [data-flavor='toss'] .match-outfit,
-[data-flavor='toss'] .log-item .body > .sub:first-of-type { font-family: var(--hand); font-size: 18.5px; color: var(--ink); }
+[data-flavor='toss'] .log-item .body > .sub:first-of-type { font-size: 15px; color: var(--ink); }
 
 /* ── 체감 = 얼굴 스티커 ────────────────────── */
 [data-flavor='toss'] .comfort { border-color: var(--line); border-radius: var(--r-md); background: #fff; }
@@ -162,7 +163,7 @@
 [data-flavor='toss'] .ck-box::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1.3px solid #c9c3bc; }
 [data-flavor='toss'] .ck-item.on .ck-box::before { content: '♥'; width: auto; height: auto; border: 0; border-radius: 0; color: var(--heart); font-size: 18px; line-height: 1; }
 [data-flavor='toss'] .ck-toggle { gap: 8px; padding: 6px 6px; }
-[data-flavor='toss'] .ck-label { font-family: var(--hand); font-size: 20px; }
+[data-flavor='toss'] .ck-label { font-size: 15.5px; }
 [data-flavor='toss'] .ck-item.on .ck-label { color: var(--ink); text-decoration: none; }
 [data-flavor='toss'] .ck-tag { font-family: var(--font); background: var(--c-sub); color: var(--ink); border-radius: 3px; }
 
@@ -173,7 +174,7 @@
 [data-flavor='toss'] .tb-track { position: relative; height: 54px; }
 [data-flavor='toss'] .tb-noon { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); }
 [data-flavor='toss'] .tb-bar { position: absolute; top: 22px; height: 10px; background: var(--hl); opacity: 0.9; border-radius: 1px; }
-[data-flavor='toss'] .tb-bar em { position: absolute; bottom: 100%; left: 0; margin-bottom: 1px; font-style: normal; font-family: var(--hand); font-size: 15.5px; line-height: 1; color: var(--ink); white-space: nowrap; }
+[data-flavor='toss'] .tb-bar em { position: absolute; bottom: 100%; left: 0; margin-bottom: 1px; font-style: normal; font-size: 12.5px; line-height: 1; color: var(--ink); white-space: nowrap; }
 [data-flavor='toss'] .tb-bar.low em { bottom: auto; top: 100%; margin: 3px 0 0; }
 
 [data-flavor='toss'] .strip { margin-top: 0; }
@@ -250,9 +251,13 @@
   height: calc(var(--nav-h) - 2px); background: #fff; color: var(--ink); font-weight: 400;
   box-shadow: 0 0 0 1px var(--line-strong); clip-path: inset(0 -2px -2px -2px);
 }
-[data-flavor='toss'] .tabbar button[aria-current='page'] .ico { background: transparent; color: var(--c-deep); }
-[data-flavor='toss'] .tabbar .ico { height: 24px; }
-[data-flavor='toss'] .tabbar svg { width: 20px; height: 20px; }
+/* 아이콘 없이 탭마다 색만: 형광펜 색을 옅게 깔고, 지금 탭은 하얗게 올라오며 색 띠가 남는다 */
+[data-flavor='toss'] .tabbar button { font-size: 14px; color: var(--ink); background: color-mix(in srgb, var(--tabc) 55%, #fff); border-top: 0; }
+[data-flavor='toss'] .tabbar button:nth-child(1) { --tabc: #f4a3aa; }
+[data-flavor='toss'] .tabbar button:nth-child(2) { --tabc: #f3df7c; }
+[data-flavor='toss'] .tabbar button:nth-child(3) { --tabc: #a9c8f0; }
+[data-flavor='toss'] .tabbar button:nth-child(4) { --tabc: #cdea93; }
+[data-flavor='toss'] .tabbar button[aria-current='page'] { background: #fff; box-shadow: 0 0 0 1px var(--line-strong), inset 0 -6px 0 var(--tabc); }
 [data-flavor='toss'] .savebar { background: var(--bg); border-top: 1px solid var(--line-strong); }
 
 [data-flavor='toss'] .steps li.done { border-color: var(--c-sub); }

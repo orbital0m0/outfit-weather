@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",
-    "@fontsource/gaegu": "^5.3.1",
     "@fontsource/gowun-dodum": "^5.3.1",
     "dexie": "^4.4.7",
     "react": "^19.3.1",

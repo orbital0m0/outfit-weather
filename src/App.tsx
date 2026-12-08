@@ -119,7 +119,7 @@ export default function App() {
   };
 
   return (
-    <main className="app">
+    <main className={`app${TOSS && tab === 'record' ? ' has-index' : ''}`}>
       <header className="topbar">
         <span className="brand">그날의 옷</span>
         {TOSS && <YearMonth />}
@@ -172,7 +172,7 @@ export default function App() {
         )}
       </div>
 
-      {TOSS && <MonthIndex month={new Date().getMonth() + 1} />}
+      {TOSS && tab === 'record' && <MonthIndex month={Number(date.slice(5, 7))} />}
 
       <nav className="tabbar" aria-label="화면">
         <div className="inner" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
@@ -183,9 +183,11 @@ export default function App() {
               aria-current={tab === t.id ? 'page' : undefined}
               onClick={() => go(t.id, { today: t.id === 'record' })}
             >
-              <span className="ico">
-                <Icon name={t.icon} />
-              </span>
+              {!TOSS && (
+                <span className="ico">
+                  <Icon name={t.icon} />
+                </span>
+              )}
               {t.label}
             </button>
           ))}

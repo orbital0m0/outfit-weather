@@ -30,7 +30,7 @@ npm run build:preview  # 단일 HTML 미리보기 빌드 → dist-preview/
 
 - 화면: 오늘·기록·돌아보기·설정 4탭. 루틴·할 일·지출은 빠진다.
 - 디자인: `src/diary.css` (모눈 종이, 세리프 날짜, 시간 눈금 형광펜 막대, 하트 체크, 미니 달력, 월 인덱스 탭 `Planner.tsx`, 얼굴·날씨 스티커 `Sticker.tsx`). 다이어리 색 4가지. 라이트 고정.
-- 글꼴: Cormorant Garamond(날짜·숫자) + 고운돋움(본문) + Gaegu(직접 쓴 글) — 모두 OFL, `@fontsource`로 앱에 묶음.
+- 글꼴: Cormorant Garamond(날짜·숫자) + 고운돋움(본문) — 모두 OFL, `@fontsource`로 앱에 묶음.
 - 저장소: IndexedDB `outfit-weather-toss` (개인용과 따로).
 
 ```bash
