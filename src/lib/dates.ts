@@ -35,6 +35,9 @@ export function addDays(ymd: string, n: number): string {
   return toYMD(d);
 }
 
+export const isHoliday = (ymd: string) => HOLIDAYS_2026.has(ymd);
+
+// 일터가 없는 사람 기준의 쉬는 날(주말·공휴일). 일하는 날 판단은 record.ts의 workplacesOn을 쓴다.
 export function isRestDay(ymd: string): boolean {
   const day = fromYMD(ymd).getDay();
   return day === 0 || day === 6 || HOLIDAYS_2026.has(ymd);
@@ -50,3 +53,14 @@ export function formatDate(ymd: string): string {
 export function hourOf(hhmm: string): number {
   return Number(hhmm.split(':')[0]);
 }
+
+// 'HH:MM' ↔ 분
+export const toMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+export const fromMin = (min: number) => {
+  const m = Math.min(Math.max(Math.round(min), 0), 23 * 60 + 59);
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
+export const addMin = (hhmm: string, n: number) => fromMin(toMin(hhmm) + n);

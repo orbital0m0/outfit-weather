@@ -16,6 +16,7 @@ interface Props {
   room: RoomFeel;
   sensitivity?: ColdSensitivity;
   onSensitivity: (s: ColdSensitivity) => void;
+  workLabel: string; // 일터 이름 (일터가 여럿이면 '일터')
 }
 
 const LEVEL: Record<OutdoorFeel['level'], string> = {
@@ -26,8 +27,8 @@ const LEVEL: Record<OutdoorFeel['level'], string> = {
 };
 
 // 환경별로 내가 어떻게 느끼는지: 밖 / 지하철·버스 안 / 사무실
-export function FeelCard({ outdoor, inside, room, sensitivity, onSensitivity }: Props) {
-  const tip = layeringTip(inside, room);
+export function FeelCard({ outdoor, inside, room, sensitivity, onSensitivity, workLabel }: Props) {
+  const tip = layeringTip(inside, room, workLabel);
   const insideText = insideSentence(inside);
   const roomText = roomSentence(room);
 
@@ -63,8 +64,8 @@ export function FeelCard({ outdoor, inside, room, sensitivity, onSensitivity }: 
           <dd>{insideText ?? '아직 기록이 없어요. 출퇴근길 카드에서 "안에서는 어땠어요?"를 골라주세요.'}</dd>
         </div>
         <div className="feel-row">
-          <dt>사무실</dt>
-          <dd>{roomText ?? '아직 기록이 없어요. 사무실 구간에서 체감을 골라주세요.'}</dd>
+          <dt>{workLabel}</dt>
+          <dd>{roomText ?? `아직 기록이 없어요. ${workLabel} 구간에서 체감을 골라주세요.`}</dd>
         </div>
       </dl>
 

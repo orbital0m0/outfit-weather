@@ -1,8 +1,9 @@
 // 비슷한 날 찾기와 조언 문구. 명세서 "추천 로직" 섹션을 그대로 옮겼다.
 import type { Comfort, DailyLog, HourlyWeather, Segment, SegmentType } from '../types';
 import { COMFORT } from './constants';
-import { fromYMD } from './dates';
+import { fromYMD, toMin } from './dates';
 import { segmentWeather, type SegmentWeather } from './weather';
+import { roomName } from './record';
 
 // 같은 종류 구간끼리만 비교한다. 휴일 외출과 추가 구간은 하나로 본다.
 export const groupOf = (t: SegmentType) => (t === 'custom' ? 'outing' : t);
@@ -48,10 +49,14 @@ export function findSimilarDays(today: string, todaySegs: TodaySegment[], logs: 
 
   for (const log of past) {
     const matches: SegmentMatch[] = [];
+    const used = new Set<string>();
     for (const t of todaySegs) {
-      // 체감을 적은 구간만 비교한다 (일부만 기록한 날도 쓸 수 있게)
-      const p = log.segments.find((s) => groupOf(s.type) === groupOf(t.seg.type) && s.comfort != null);
+      // 체감을 적은 같은 종류 구간 중 시간이 가장 가까운 것과 짝짓는다 (투잡처럼 출근길·이동이 여럿인 날)
+      const p = log.segments
+        .filter((s) => groupOf(s.type) === groupOf(t.seg.type) && s.comfort != null && !used.has(s.id))
+        .sort((a, b) => Math.abs(toMin(a.start) - toMin(t.seg.start)) - Math.abs(toMin(b.start) - toMin(t.seg.start)))[0];
       if (!p) continue;
+      used.add(p.id);
       const pw = segmentWeather(log.hourly[p.place.key] as HourlyWeather[] | undefined, p);
       if (!pw) continue;
       matches.push({ today: t, past: p, pastWx: pw, d: distance(t.wx, pw) });
@@ -90,9 +95,9 @@ function climateNote(matches: SegmentMatch[]): string | null {
   for (const m of matches) {
     const s = m.past;
     const c = s.comfort ?? 0;
-    const room = s.place.kind === 'work' ? '사무실' : '실내';
-    if (c > 0 && s.roomClimate === 'heating') return `${s.label}엔 ${room} 난방이 더웠어요. 안에는 얇게 입으세요.`;
-    if (c < 0 && s.roomClimate === 'cooling') return `${s.label}엔 ${room} 에어컨이 추웠어요. 걸칠 옷을 챙기세요.`;
+    const room = roomName(s);
+    if (c > 0 && s.roomClimate === 'heating') return `${room} 난방이 더웠어요. 안에는 얇게 입으세요.`;
+    if (c < 0 && s.roomClimate === 'cooling') return `${room} 에어컨이 추웠어요. 걸칠 옷을 챙기세요.`;
   }
   for (const m of matches) {
     const s = m.past;

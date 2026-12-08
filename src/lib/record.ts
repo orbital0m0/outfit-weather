@@ -1,6 +1,6 @@
-import type { DailyLog, Place, Segment, Settings } from '../types';
-import { OUTING_PRESET, WEEKDAY_PRESET, type SegmentPreset } from './constants';
-import { isRestDay } from './dates';
+import type { DailyLog, Place, Segment, SegmentType, Setting, Settings, Transport, Workplace } from '../types';
+import { OUTING_PRESET, type SegmentPreset } from './constants';
+import { addMin, fromYMD, isHoliday, toMin } from './dates';
 
 let counter = 0;
 export const uid = (p = 's') => `${p}_${Date.now().toString(36)}${(counter++).toString(36)}`;
@@ -24,15 +24,82 @@ export function segmentFromPreset(p: SegmentPreset, places: Place[], settings?: 
   };
 }
 
-// 설정의 평일 구간 기본 시간을 반영한 프리셋
-export function weekdayPresets(settings: Settings): SegmentPreset[] {
-  const times = settings.weekdayTimes;
-  return WEEKDAY_PRESET.map((p) => {
-    // 사무실은 출근길 끝 ~ 퇴근길 시작으로 항상 맞춘다
-    if (p.type === 'day' && times.commute && times.evening) return { ...p, start: times.commute.end, end: times.evening.start };
-    const t = times[p.type as keyof Settings['weekdayTimes']];
-    return t ? { ...p, start: t.start, end: t.end } : p;
+// ── 일터 ─────────────────────────────────────
+// 설정에 일터 목록이 없으면(예전 설정) 평일 시간·출퇴근 경로로 일터 하나를 만든다
+export function workplacesOf(settings: Settings): Workplace[] {
+  if (settings.workplaces) return settings.workplaces;
+  const t = settings.weekdayTimes;
+  const travel = toMin(t.commute.end) - toMin(t.commute.start);
+  return [
+    {
+      id: 'w1',
+      name: '사무실',
+      placeKey: 'work',
+      days: [1, 2, 3, 4, 5],
+      start: t.commute.end,
+      end: t.evening.start,
+      route: [...settings.commuteTransports],
+      travelMin: travel > 0 ? travel : 40,
+    },
+  ];
+}
+
+// 그날 일하는 곳 (시간순). 공휴일엔 "공휴일에도 일해요"인 곳만.
+export function workplacesOn(ymd: string, settings: Settings): Workplace[] {
+  const dow = fromYMD(ymd).getDay();
+  const hol = isHoliday(ymd);
+  return workplacesOf(settings)
+    .filter((w) => w.days.includes(dow) && (!hol || w.holidays))
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+export const isWorkDay = (ymd: string, settings: Settings) => workplacesOn(ymd, settings).length > 0;
+
+// 옛 기록의 "낮"은 사무실로 부른다
+export const roomName = (seg: Segment) => (seg.type === 'day' ? (seg.label === '낮' ? '사무실' : seg.label) : '실내');
+
+// 그날 일터로 구간을 짠다: 출근길 → 일터 (→ 점심) → 이동 → 다음 일터 … → 퇴근길
+export function workSegments(jobs: Workplace[], places: Place[], settings: Settings): Segment[] {
+  if (!jobs.length) return [];
+  const home = places.find((p) => p.kind === 'home') ?? places[0];
+  const placeOf = (key: string) => places.find((p) => p.key === key) ?? home;
+  const lunch = settings.weekdayTimes.lunch;
+  const mk = (type: SegmentType, label: string, start: string, end: string, place: Place, setting: Setting, route?: Transport[]): Segment => ({
+    id: uid(),
+    type,
+    label,
+    start,
+    end,
+    place,
+    setting,
+    removedTags: [],
+    transports: route?.length ? [...route] : undefined,
   });
+
+  const segs: Segment[] = [];
+  let lunchDone = false;
+  jobs.forEach((w, i) => {
+    if (i === 0) {
+      // 재택이면 출근길이 없다
+      if (w.placeKey !== 'home') segs.push(mk('commute', '출근길', addMin(w.start, -w.travelMin), w.start, home, 'outdoor', w.route));
+    } else {
+      const prev = jobs[i - 1];
+      const from = toMin(prev.end) > toMin(w.start) - w.travelMin ? prev.end : addMin(w.start, -w.travelMin);
+      // 재택 뒤에 나가는 길은 출근길, 일터 사이는 이동
+      const label = prev.placeKey === 'home' ? '출근길' : '이동';
+      if (w.placeKey !== 'home' && from < w.start) segs.push(mk('commute', label, from, w.start, placeOf(prev.placeKey), 'outdoor', w.route));
+    }
+    segs.push(mk('day', w.name || '일터', w.start, w.end, placeOf(w.placeKey), 'indoor'));
+    // 점심 시간을 통째로 끼고 일하는 곳이면 점심 구간 (하루 한 번)
+    if (!lunchDone && lunch && w.start <= lunch.start && w.end >= lunch.end && w.placeKey !== 'home') {
+      segs.push(mk('lunch', '점심', lunch.start, lunch.end, placeOf(w.placeKey), 'outdoor'));
+      lunchDone = true;
+    }
+  });
+  const last = jobs[jobs.length - 1];
+  const backEnd = addMin(last.end, last.travelMin);
+  if (last.placeKey !== 'home' && last.end < backEnd) segs.push(mk('evening', '퇴근길', last.end, backEnd, home, 'outdoor', last.route));
+  return segs;
 }
 
 // 온보딩 전에 예시 동네로 저장한 기록은, 다시 열면 등록한 집·회사로 바꾸고 날씨를 새로 받는다
@@ -53,9 +120,10 @@ export function migrateSamplePlaces(log: DailyLog, places: Place[]): DailyLog {
 export const askTransport = (s: Segment) =>
   s.type === 'commute' || s.type === 'evening' || s.type === 'outing' || s.type === 'custom';
 
-// 날짜 유형에 맞는 새 기록 초안. 휴일은 자동으로 "집" 상태.
+// 날짜 유형에 맞는 새 기록 초안. 일터가 없는 날(쉬는 날)은 자동으로 "집" 상태.
 export function newDraft(date: string, places: Place[], settings: Settings): DailyLog {
-  const rest = isRestDay(date);
+  const jobs = workplacesOn(date, settings);
+  const rest = jobs.length === 0;
   return {
     date,
     status: rest ? 'home' : 'empty',
@@ -64,13 +132,15 @@ export function newDraft(date: string, places: Place[], settings: Settings): Dai
     outfitTags: [],
     hourly: {},
     weatherSource: 'sample',
-    segments: rest ? [] : weekdayPresets(settings).map((p) => segmentFromPreset(p, places, settings)),
+    segments: workSegments(jobs, places, settings),
     savedAt: '',
   };
 }
 
-export function withWeekdayPreset(log: DailyLog, places: Place[], settings: Settings): DailyLog {
-  return { ...log, status: 'empty', preset: 'weekday', segments: weekdayPresets(settings).map((p) => segmentFromPreset(p, places, settings)) };
+// 쉬는 날인데 일하러 갔을 때: 고른 일터로 구간을 짠다
+export function withWorkday(log: DailyLog, places: Place[], settings: Settings, jobs: Workplace[]): DailyLog {
+  const sorted = [...jobs].sort((a, b) => a.start.localeCompare(b.start));
+  return { ...log, status: 'empty', preset: 'weekday', segments: workSegments(sorted, places, settings) };
 }
 
 export function withOuting(log: DailyLog, places: Place[]): DailyLog {

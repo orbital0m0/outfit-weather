@@ -515,3 +515,11 @@ textarea {
     }
   }
 }
+
+/* 일터 편집 */
+.wp-list { display: flex; flex-direction: column; gap: 12px; }
+.wp-card { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 9px; background: var(--surface-2); }
+.wp-head { display: flex; gap: 8px; align-items: center; }
+.wp-name { flex: 1; min-width: 0; font-weight: 600; }
+.wp-card .text-input { background: var(--surface); }
+.chips.days .chip { min-width: 2.7em; text-align: center; padding-inline: 0; }

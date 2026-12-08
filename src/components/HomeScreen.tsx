@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { DailyLog, DayWeather, OutfitDraft, Place, Segment, Settings } from '../types';
 import { OUTING_PRESET } from '../lib/constants';
-import { formatDate, isRestDay, toYMD } from '../lib/dates';
+import { formatDate, toYMD } from '../lib/dates';
 import { draftFromLog } from '../lib/draft';
 import { guideFor } from '../lib/guide';
 import { comfortInfo, deltaText, findSimilarDays, type DayMatch, type TodaySegment } from '../lib/match';
-import { segmentFromPreset, weekdayPresets } from '../lib/record';
+import { roomName, segmentFromPreset, workSegments, workplacesOf, workplacesOn } from '../lib/record';
 import { fetchDayWeather, segmentSky, segmentWeather } from '../lib/weather';
 import type { getStore } from '../lib/db';
 import { OutfitChecklist } from './OutfitChecklist';
@@ -93,7 +93,8 @@ function DayLine({
 
 export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: Props) {
   const today = toYMD(new Date());
-  const rest = isRestDay(today);
+  const jobs = useMemo(() => workplacesOn(today, settings), [today, settings]);
+  const rest = jobs.length === 0;
   const [weather, setWeather] = useState<Record<string, DayWeather>>({});
   const [logs, setLogs] = useState<DailyLog[] | null>(null);
   const [draft, setDraft] = useState<OutfitDraft | null | undefined>(undefined);
@@ -101,9 +102,12 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
 
   // 오늘 보여줄 구간: 평일은 기본 4구간, 쉬는 날은 "외출하면"
   const segs = useMemo(() => {
-    const presets = rest ? [OUTING_PRESET] : weekdayPresets(settings);
-    return presets.map((p) => segmentFromPreset(p, places, settings));
-  }, [rest, settings, places]);
+    return rest ? [segmentFromPreset(OUTING_PRESET, places, settings)] : workSegments(jobs, places, settings);
+  }, [rest, jobs, settings, places]);
+  // 구간이 많은 날(투잡 등)은 칸에는 밖 구간만, 실내는 시간 막대로만 보여준다
+  const allJobs = workplacesOf(settings);
+  const workLabel = allJobs.length === 1 ? allJobs[0].name : '일터';
+  const colSegs = segs.length > 4 ? segs.filter((s) => s.setting !== 'indoor') : segs;
 
   useEffect(() => {
     store.allLogs().then(setLogs);
@@ -155,7 +159,7 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
     <>
       <div className="home-head">
         {TOSS ? <PlannerDate ymd={today} /> : <h2>{formatDate(today)}</h2>}
-        <span className="kind">{rest ? '쉬는 날, 외출한다면' : '평일'}</span>
+        <span className="kind">{rest ? '쉬는 날, 외출한다면' : jobs.map((w) => w.name).join(' · ')}</span>
       </div>
 
       <section className="card day-card" aria-label="오늘 구간별 날씨">
@@ -164,7 +168,7 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
           {sample && <span className="badge">예시 날씨</span>}
         </div>
         {TOSS && <TimeBars segs={segs} />}
-        <DayLine segs={segs} todaySegs={todaySegs} offset={showMine ? outdoor.offset : null} weather={weather} />
+        <DayLine segs={colSegs} todaySegs={todaySegs} offset={showMine ? outdoor.offset : null} weather={weather} />
         <p className="sub">
           큰 숫자는 체감온도예요.{showMine ? ' 파란 숫자는 내 기록으로 고친 체감이에요.' : ''}
           {rainy ? ' 오늘 비 소식이 있어요. 우산을 챙기세요.' : ''}
@@ -178,6 +182,7 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
           room={room}
           sensitivity={settings.coldSensitivity}
           onSensitivity={(coldSensitivity) => onSettings({ ...settings, coldSensitivity })}
+          workLabel={workLabel}
         />
       )}
 
@@ -222,8 +227,8 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
                       x.past.removedTags.length ? '외투 벗음' : '',
                       x.past.discomfortAt === 'inside' ? '차 안에서' : x.past.discomfortAt === 'both' ? '밖과 차 안 모두' : '',
                       x.past.vehicleClimate === 'heating' ? '차 안 난방' : x.past.vehicleClimate === 'cooling' ? '차 안 에어컨' : '',
-                      x.past.roomClimate === 'heating' ? `${x.past.place.kind === 'work' ? '사무실' : '실내'} 난방` : '',
-                      x.past.roomClimate === 'cooling' ? `${x.past.place.kind === 'work' ? '사무실' : '실내'} 에어컨` : '',
+                      x.past.roomClimate === 'heating' ? `${roomName(x.past)} 난방` : '',
+                      x.past.roomClimate === 'cooling' ? `${roomName(x.past)} 에어컨` : '',
                     ].filter(Boolean);
                     return (
                       <li key={x.past.id} className="match-row">

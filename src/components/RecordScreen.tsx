@@ -7,7 +7,7 @@ import type { DailyLog, DayWeather, Place, Segment, Settings } from '../types';
 import { addDays, formatDate, toYMD } from '../lib/dates';
 import { DEFAULT_TAGS, GENERIC_OUTER, categoryOf } from '../lib/constants';
 import { pendingOuters, tagsFromDraft } from '../lib/draft';
-import { addOutingSegment, hasOutfit, leftSegments, migrateSamplePlaces, newDraft, validate, withOuting, withWeekdayPreset, type ValidationResult } from '../lib/record';
+import { addOutingSegment, hasOutfit, leftSegments, migrateSamplePlaces, newDraft, validate, withOuting, withWorkday, workplacesOf, workplacesOn, type ValidationResult } from '../lib/record';
 import { fetchDayWeather } from '../lib/weather';
 import type { getStore } from '../lib/db';
 import type { Dong } from '../lib/dongs';
@@ -159,6 +159,8 @@ export function RecordScreen({ store, places, settings, onSettings, date, onDate
 
   const isHome = log.status === 'home';
   const rest = log.dayType === 'restday';
+  const jobsToday = workplacesOn(date, settings);
+  const allJobs = workplacesOf(settings);
 
   return (
     <>
@@ -166,7 +168,7 @@ export function RecordScreen({ store, places, settings, onSettings, date, onDate
         <div className="date-text">
           {TOSS ? <PlannerDate ymd={date} /> : <h2>{formatDate(date)}</h2>}
           <span className="kind">
-            {rest ? '쉬는 날' : '평일'}
+            {rest ? '쉬는 날' : jobsToday.map((w) => w.name).join(' · ') || '일하는 날'}
             {date === today && <span className="today-tag">오늘</span>}
           </span>
         </div>
@@ -190,9 +192,22 @@ export function RecordScreen({ store, places, settings, onSettings, date, onDate
             <button type="button" className="big-btn primary" onClick={() => update(withOuting(log, places))}>
               외출했어요
             </button>
-            <button type="button" className="big-btn" onClick={() => update(withWeekdayPreset(log, places, settings))}>
-              출근했어요
-            </button>
+            {allJobs.length <= 1 ? (
+              <button
+                type="button"
+                className="big-btn"
+                disabled={!allJobs.length}
+                onClick={() => update(withWorkday(log, places, settings, jobsToday.length ? jobsToday : allJobs))}
+              >
+                출근했어요
+              </button>
+            ) : (
+              allJobs.map((w) => (
+                <button key={w.id} type="button" className="big-btn" onClick={() => update(withWorkday(log, places, settings, [w]))}>
+                  {w.name} 갔어요
+                </button>
+              ))
+            )}
           </div>
         </section>
       ) : (

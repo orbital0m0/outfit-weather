@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Climate, HourlyWeather, Place, Segment, Transport } from '../types';
 import { CLIMATE, CROWD, GENERIC_OUTER, TRANSPORT, categoryOf, isVehicle } from '../lib/constants';
-import { askTransport } from '../lib/record';
+import { askTransport, roomName } from '../lib/record';
 import { segmentWeather } from '../lib/weather';
 import { ComfortPicker } from './ComfortPicker';
 import { Icon } from './Icon';
@@ -235,7 +235,7 @@ export function SegmentCard({ seg, hours, places, outfitTags, error, removable, 
 
       {seg.setting !== 'outdoor' && (
         <ClimatePicker
-          label={`${seg.place.kind === 'work' ? '사무실' : '실내'} 냉난방은요? (선택)`}
+          label={`${roomName(seg)} 냉난방은요? (선택)`}
           value={seg.roomClimate}
           onChange={(roomClimate) => set({ roomClimate })}
         />

@@ -83,6 +83,19 @@ export type WeekdaySegment = 'commute' | 'lunch' | 'day' | 'evening';
 
 export type Cover = 'blue' | 'pink' | 'apple' | 'ivory';
 
+// 일터: 요일·시간·가는 길을 정해두면 그날 구간(출근길·일터·점심·이동·퇴근길)을 자동으로 짠다
+export interface Workplace {
+  id: string;
+  name: string; // 회사, 카페, 학원…
+  placeKey: string; // 날씨를 가져올 장소 ('home'이면 집에서 일함)
+  days: number[]; // 0=일 … 6=토
+  start: string; // 일 시작 'HH:MM'
+  end: string; // 일 끝
+  route: Transport[]; // 가는 길 이동수단
+  travelMin: number; // 가는 데 걸리는 시간(분)
+  holidays?: boolean; // 공휴일에도 일함
+}
+
 export interface Settings {
   onboarded: boolean; // 온보딩(집·회사 등록)을 마쳤는지
   recordMode: 'photo' | 'memo'; // 기본 기록 방식
@@ -91,6 +104,7 @@ export interface Settings {
   routines: RoutineItem[]; // 하루 루틴 목록
   coldSensitivity?: ColdSensitivity; // 개인 체감 계산의 시작값
   cover?: Cover; // 토스 버전 다이어리 색
+  workplaces?: Workplace[]; // 없으면 예전 설정(평일 시간·출퇴근 경로)에서 하나 만들어 쓴다
 }
 
 export interface OutfitDraftItem {

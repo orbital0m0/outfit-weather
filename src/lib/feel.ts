@@ -164,14 +164,20 @@ export function roomSentence(f: RoomFeel): string | null {
 }
 
 // 오늘 입을 옷에 붙일 한 줄: 지하철에서 더운 편이면 벗기 쉬운 겉옷
-export function layeringTip(inside: InsideFeel, room: RoomFeel): string | null {
+// 받침 있으면 '이', 없으면 '가'
+export const iga = (w: string) => {
+  const c = w.charCodeAt(w.length - 1);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? `${w}이` : `${w}가`;
+};
+
+export function layeringTip(inside: InsideFeel, room: RoomFeel, place = '사무실'): string | null {
   const tips: string[] = [];
   if (leans(inside.crowded) === 'hot' || leans(inside.all) === 'hot' || leans(inside.heated) === 'hot') {
     tips.push('지하철에서 더운 편이라, 안에는 얇게 입고 앞을 열 수 있는 겉옷이 좋아요');
   } else if (leans(inside.all) === 'cold') {
     tips.push('차 안에서 추운 편이라 얇은 겉옷 하나를 더 챙기세요');
   }
-  if (leans(room.cooling) === 'cold' || leans(room.all) === 'cold') tips.push('사무실이 추운 편이라 걸칠 옷을 챙기세요');
-  else if (leans(room.heating) === 'hot' || leans(room.all) === 'hot') tips.push('사무실이 더운 편이라 안에 입는 옷은 가볍게요');
+  if (leans(room.cooling) === 'cold' || leans(room.all) === 'cold') tips.push(`${iga(place)} 추운 편이라 걸칠 옷을 챙기세요`);
+  else if (leans(room.heating) === 'hot' || leans(room.all) === 'hot') tips.push(`${iga(place)} 더운 편이라 안에 입는 옷은 가볍게요`);
   return tips.length ? `${tips.join('. ')}.` : null;
 }

@@ -57,9 +57,9 @@ export default function App() {
   // 구간 카드에 보여줄 장소: 집, 회사, 최근에 쓴 다른 장소 몇 곳
   const chipPlaces = useMemo(() => {
     const home = places.find((p) => p.kind === 'home');
-    const work = places.find((p) => p.kind === 'work');
+    const works = places.filter((p) => p.kind === 'work');
     const recent = places.filter((p) => p.kind === 'saved').slice(0, RECENT_LIMIT);
-    return [home, work, ...recent].filter((p): p is Place => !!p);
+    return [home, ...works, ...recent].filter((p): p is Place => !!p);
   }, [places]);
 
   const changeSettings = (s: Settings) => {
@@ -162,10 +162,6 @@ export default function App() {
               places={places}
               settings={settings}
               onPlace={upsertPlace}
-              onRemoveWork={() => {
-                setPlaces((prev) => prev.filter((p) => p.kind !== 'work'));
-                store.removePlace('work');
-              }}
               onSettings={changeSettings}
             />
           </>

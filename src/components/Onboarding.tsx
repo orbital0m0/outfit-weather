@@ -3,31 +3,45 @@ import type { ColdSensitivity, Place, Settings } from '../types';
 import { SENSITIVITY } from '../lib/constants';
 import { DONG_ATTRIBUTION } from '../lib/dongs';
 import { DongSearch } from './DongSearch';
-import { RouteEditor, TimesEditor, placeFromDong, splitRegion, timesValid } from './SetupParts';
+import { WorkplacesEditor, draftProblem, fromDrafts, newWorkDraft, placeFromDong, splitRegion, type WorkDraft } from './SetupParts';
 
 interface Props {
   settings: Settings;
   onDone: (places: Place[], settings: Settings) => void;
 }
 
-const STEPS = ['집', '회사', '출퇴근', '시간'] as const;
+const STEPS = ['집', '일터', '체감'] as const;
 
 export function Onboarding({ settings, onDone }: Props) {
   const [step, setStep] = useState(0);
   const [home, setHome] = useState<Place>();
-  const [work, setWork] = useState<Place>();
+  const [jobs, setJobs] = useState<WorkDraft[]>(() => [newWorkDraft([], '회사')]);
   const [noWork, setNoWork] = useState(false);
-  const [route, setRoute] = useState(settings.commuteTransports);
-  const [times, setTimes] = useState(settings.weekdayTimes);
+  const [tried, setTried] = useState(false);
   const [sens, setSens] = useState<ColdSensitivity | undefined>(settings.coldSensitivity);
 
-  const canNext = [!!home, !!work || noWork, true, timesValid(times)][step];
+  const jobsOk = noWork || (jobs.length > 0 && jobs.every((d) => !draftProblem(d, [])));
+  const canNext = [!!home, true, true][step];
   const last = step === STEPS.length - 1;
+
+  const next = () => {
+    if (step === 1 && !jobsOk) {
+      setTried(true);
+      return;
+    }
+    setStep(step + 1);
+  };
 
   const finish = () => {
     if (!home) return;
-    const places = [home, ...(work && !noWork ? [work] : [])];
-    onDone(places, { ...settings, onboarded: true, commuteTransports: route, weekdayTimes: times, coldSensitivity: sens });
+    const { workplaces, places } = noWork ? { workplaces: [], places: [] } : fromDrafts(jobs);
+    onDone([home, ...places], {
+      ...settings,
+      onboarded: true,
+      workplaces,
+      commuteTransports: workplaces[0]?.route ?? [],
+      coldSensitivity: sens,
+    });
   };
 
   return (
@@ -56,32 +70,22 @@ export function Onboarding({ settings, onDone }: Props) {
 
       {step === 1 && (
         <>
-          <h3 className="ob-title">회사는 어느 동네예요?</h3>
-          <p className="sub">사무실과 점심 날씨는 회사 동네 기준이에요.</p>
-          {!noWork && (
-            <DongSearch
-              id="ob-work"
-              label="회사 동네"
-              autoFocus
-              selected={splitRegion(work)}
-              onSelect={(d) => setWork(placeFromDong('work', d))}
-            />
-          )}
+          <h3 className="ob-title">어디서 일해요?</h3>
+          <p className="sub">
+            요일과 시간을 정해두면 그날 출근길·일터·점심·퇴근길을 알아서 짜요. 투잡이나 알바처럼 일하는 곳이 여럿이면 [+ 일터 추가]로 더 넣어주세요.
+          </p>
+          {!noWork && <WorkplacesEditor value={jobs} places={[]} onChange={setJobs} showProblems={tried} />}
           <label className="check-row">
             <input id="ob-nowork" type="checkbox" checked={noWork} onChange={(e) => setNoWork(e.target.checked)} />
-            집과 같은 동네예요 (또는 재택이 많아요)
+            정해진 일터가 없어요 (나중에 설정에서 넣을 수 있어요)
           </label>
         </>
       )}
 
       {step === 2 && (
         <>
-          <h3 className="ob-title">평소 출퇴근은 어떻게 해요?</h3>
-          <p className="sub">
-            여러 개 고를 수 있어요. 매일 출근길·퇴근길에 자동으로 채워지고, 다른 날만 바꾸면 돼요. 건너뛰어도 괜찮아요.
-          </p>
-          <RouteEditor value={route} onChange={setRoute} />
-          <span className="label">추위는 어떻게 타요?</span>
+          <h3 className="ob-title">추위는 어떻게 타요?</h3>
+          <p className="sub">"나에게 체감"의 시작값이에요. 기록이 쌓이면 기록을 더 믿어요. 건너뛰어도 괜찮아요.</p>
           <div className="chips" role="group" aria-label="추위·더위 타는 정도">
             {SENSITIVITY.map((s) => (
               <button key={s.value} type="button" className="chip" aria-pressed={sens === s.value} onClick={() => setSens(s.value)}>
@@ -89,14 +93,6 @@ export function Onboarding({ settings, onDone }: Props) {
               </button>
             ))}
           </div>
-        </>
-      )}
-
-      {step === 3 && (
-        <>
-          <h3 className="ob-title">평일엔 보통 언제 밖에 있어요?</h3>
-          <p className="sub">구간마다 기본 시간이에요. 기록할 때 그날만 바꿀 수도 있어요.</p>
-          <TimesEditor value={times} onChange={setTimes} />
         </>
       )}
 
@@ -112,7 +108,7 @@ export function Onboarding({ settings, onDone }: Props) {
           type="button"
           className="big-btn primary"
           disabled={!canNext}
-          onClick={() => (last ? finish() : setStep(step + 1))}
+          onClick={() => (last ? finish() : next())}
         >
           {last ? '기록 시작하기' : '다음'}
         </button>

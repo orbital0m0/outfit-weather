@@ -4,37 +4,77 @@ import { DONG_ATTRIBUTION } from '../lib/dongs';
 import { DongSearch } from './DongSearch';
 import { SENSITIVITY } from '../lib/constants';
 import { RoutineEditor } from './RoutineEditor';
-import { RouteEditor, TimesEditor, placeFromDong, splitRegion, timesValid } from './SetupParts';
+import { LunchEditor, WorkplacesEditor, draftProblem, fromDrafts, placeFromDong, splitRegion, toDrafts, type WorkDraft } from './SetupParts';
+import { workplacesOf } from '../lib/record';
 import { COVERS, TOSS } from '../lib/flavor';
 
 interface Props {
   places: Place[];
   settings: Settings;
   onPlace: (p: Place) => void;
-  onRemoveWork: () => void;
   onSettings: (s: Settings) => void;
 }
 
-export function SettingsScreen({ places, settings, onPlace, onRemoveWork, onSettings }: Props) {
+export function SettingsScreen({ places, settings, onPlace, onSettings }: Props) {
   const home = places.find((p) => p.kind === 'home');
-  const work = places.find((p) => p.kind === 'work');
-  const [times, setTimes] = useState(settings.weekdayTimes);
+  const [jobs, setJobs] = useState<WorkDraft[]>(() => toDrafts(workplacesOf(settings)));
+  const [lunch, setLunch] = useState(settings.weekdayTimes.lunch);
   const [saved, setSaved] = useState(false);
+  const [tried, setTried] = useState(false);
+  const jobsOk = jobs.every((d) => !draftProblem(d, places)) && lunch.start < lunch.end;
+
+  const saveJobs = () => {
+    if (!jobsOk) {
+      setTried(true);
+      return;
+    }
+    const { workplaces, places: newPlaces } = fromDrafts(jobs);
+    newPlaces.forEach(onPlace);
+    onSettings({
+      ...settings,
+      workplaces,
+      commuteTransports: workplaces[0]?.route ?? settings.commuteTransports,
+      weekdayTimes: { ...settings.weekdayTimes, lunch },
+    });
+    setJobs(toDrafts(workplaces));
+    setSaved(true);
+  };
 
   return (
     <>
       <section className="card">
-        <h3>집·회사 동네</h3>
+        <h3>집 동네</h3>
         <DongSearch id="set-home" label="집" selected={splitRegion(home)} onSelect={(d) => onPlace(placeFromDong('home', d))} />
-        <DongSearch id="set-work" label="회사" selected={splitRegion(work)} onSelect={(d) => onPlace(placeFromDong('work', d))} />
-        {work ? (
-          <button type="button" className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={onRemoveWork}>
-            회사 지우기 (집과 같은 동네로 보기)
-          </button>
-        ) : (
-          <p className="sub">회사를 등록하지 않으면 사무실·점심도 집 동네 날씨로 봐요.</p>
-        )}
         <p className="sub">바꾼 동네는 앞으로의 기록부터 적용돼요. 이미 저장한 기록은 그때 동네 날씨 그대로 남아요.</p>
+      </section>
+
+      <section className="card" aria-label="일터">
+        <h3>일터</h3>
+        <p className="sub">요일·시간대로 그날 출근길·일터·점심·이동·퇴근길을 짜요. 일터가 없는 요일은 쉬는 날이에요.</p>
+        <WorkplacesEditor
+          value={jobs}
+          places={places}
+          showProblems={tried}
+          onChange={(v) => {
+            setJobs(v);
+            setSaved(false);
+          }}
+        />
+        <span className="label">점심 시간 (점심을 끼고 일하는 날만)</span>
+        <LunchEditor
+          value={lunch}
+          onChange={(v) => {
+            setLunch(v);
+            setSaved(false);
+          }}
+        />
+        <div className="row">
+          <button type="button" className="big-btn primary" onClick={saveJobs}>
+            일터 저장
+          </button>
+          {saved && <span className="sub" role="status">저장했어요. 다음 새 기록부터 적용돼요.</span>}
+          {tried && !jobsOk && <span className="error">빠진 곳을 채워주세요.</span>}
+        </div>
       </section>
 
       <section className="card">
@@ -81,36 +121,6 @@ export function SettingsScreen({ places, settings, onPlace, onRemoveWork, onSett
           <RoutineEditor value={settings.routines} onChange={(routines) => onSettings({ ...settings, routines })} />
         </section>
       )}
-
-      <section className="card">
-        <h3>평소 출퇴근 이동수단</h3>
-        <RouteEditor value={settings.commuteTransports} onChange={(commuteTransports) => onSettings({ ...settings, commuteTransports })} />
-      </section>
-
-      <section className="card">
-        <h3>평일 구간 기본 시간</h3>
-        <TimesEditor
-          value={times}
-          onChange={(v) => {
-            setTimes(v);
-            setSaved(false);
-          }}
-        />
-        <div className="row">
-          <button
-            type="button"
-            className="big-btn primary"
-            disabled={!timesValid(times)}
-            onClick={() => {
-              onSettings({ ...settings, weekdayTimes: times });
-              setSaved(true);
-            }}
-          >
-            시간 저장
-          </button>
-          {saved && <span className="sub" role="status">저장했어요. 다음 새 기록부터 적용돼요.</span>}
-        </div>
-      </section>
 
       <section className="card">
         <h3>기본 기록 방식</h3>
