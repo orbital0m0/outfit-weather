@@ -4,6 +4,7 @@ import { addDays, fromYMD, toYMD } from '../lib/dates';
 import { EXPENSE_CATEGORIES, categoryLabel, monthStartOf, weekStartOf, won } from '../lib/life';
 import type { getStore } from '../lib/db';
 import { LogList } from './LogList';
+import { TOSS } from '../lib/flavor';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
 type View = 'outfit' | 'money' | 'routine';
@@ -16,6 +17,13 @@ interface Props {
 
 export function ReviewScreen({ store, routines, onOpenLog }: Props) {
   const [view, setView] = useState<View>('outfit');
+  if (TOSS)
+    return (
+      <>
+        <h1 className="page-title">돌아보기</h1>
+        <LogList store={store} onOpen={onOpenLog} />
+      </>
+    );
   return (
     <>
       <h1 className="page-title">돌아보기</h1>

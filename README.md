@@ -25,6 +25,22 @@ npm run build          # 배포용 PWA 빌드 → dist/
 npm run build:preview  # 단일 HTML 미리보기 빌드 → dist-preview/
 ```
 
+## 토스 버전 (옷차림만, 다꾸 노트 스킨)
+같은 코드에서 빌드 모드로 나눈다. `src/lib/flavor.ts`의 `TOSS`가 기준.
+
+- 화면: 오늘·기록·돌아보기·설정 4탭. 루틴·할 일·지출은 빠진다.
+- 디자인: `src/diary.css` (줄 노트 종이, 마스킹테이프 제목, 포스트잇 조언, 얼굴·날씨 스티커 `Sticker.tsx`). 라이트 고정.
+- 글꼴: Gaegu + 고운돋움 (OFL, `@fontsource`로 앱에 묶음).
+- 저장소: IndexedDB `outfit-weather-toss` (개인용과 따로).
+
+```bash
+npm run dev:toss            # 토스 버전 개발 서버
+npm run build:toss-preview  # 토스 버전 단일 HTML 미리보기
+npm run build               # 개인용(dist/) + 토스 버전(dist/toss/) 함께 빌드
+```
+
+배포 주소: 개인용 `/`, 토스 버전 `/toss/`
+
 ## Vercel 배포
 
 1. Vercel에서 **Add New → Project → Import Git Repository**로 이 저장소 선택

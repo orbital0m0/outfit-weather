@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type { DailyLog, Expense, OutfitDraft, Place, RoutineDay, Settings, TodoWeek, WeekdaySegment } from '../types';
 import { WEEKDAY_PRESET } from './constants';
 import { DEFAULT_ROUTINES } from './life';
+import { TOSS } from './flavor';
 
 // 기기 안 저장소(IndexedDB). 브라우저가 막으면(사생활 보호 모드, 미리보기 등)
 // 메모리 저장으로 대체해서 앱은 계속 동작하게 한다.
@@ -15,7 +16,8 @@ class OutfitDB extends Dexie {
   todoWeeks!: Table<TodoWeek, string>;
   expenses!: Table<Expense, string>;
   constructor() {
-    super('outfit-weather');
+    // 토스 버전은 같은 주소 아래 /toss/에서 열리므로 저장소 이름을 나눠 기록이 섞이지 않게 한다
+    super(TOSS ? 'outfit-weather-toss' : 'outfit-weather');
     this.version(1).stores({ logs: 'date', settings: 'id' });
     this.version(2).stores({ logs: 'date', settings: 'id', places: 'key' });
     this.version(3).stores({ logs: 'date', settings: 'id', places: 'key', drafts: 'date' });

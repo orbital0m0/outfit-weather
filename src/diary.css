@@ -1,0 +1,294 @@
+/* 토스 버전 — 다꾸 노트 스킨
+   줄 노트 종이 위에 카드(종이 한 장)를 붙이고, 제목은 마스킹테이프, 조언은 포스트잇, 표시는 도장과 스티커로.
+   글꼴: 손글씨 Gaegu(제목·숫자) + 둥근 고운돋움(본문). 라이트 고정.
+   모든 규칙은 [data-flavor='toss'] 아래에만 있어서 개인용 화면에는 영향이 없다. */
+:root[data-flavor='toss'] {
+  --bg: #fbf7ee;
+  --surface: #fffdf8;
+  --surface-2: #f7f1e5;
+  --line: #ece3d2;
+  --line-strong: #d9ccb5;
+  --ink: #4a3f36;
+  --muted: #85786a;
+  --faint: #b3a693;
+
+  --sky: #4b8fcf;
+  --sky-ink: #ffffff;
+  --sky-soft: #e5f0fb;
+  --sky-line: #b9d6f0;
+  --sky-deep: #336fa8;
+
+  --cold: #4b8fcf;
+  --cold-soft: #e3eefa;
+  --ok: #4c9467;
+  --ok-soft: #e1f2e6;
+  --hot: #cf7f45;
+  --hot-soft: #fcebdc;
+  --danger: #d0584c;
+  --danger-soft: #fbe8e4;
+
+  --rule: #e6edf3;
+  --butter: #ffe9a3;
+  --postit: #fff1a8;
+  --tape-sky: rgba(158, 202, 240, 0.78);
+  --tape-butter: rgba(250, 222, 132, 0.85);
+  --tape-pink: rgba(246, 188, 199, 0.8);
+  --tape-mint: rgba(176, 224, 196, 0.85);
+  --stamp: #d2665a;
+
+  --font: 'Gowun Dodum', 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --hand: 'Gaegu', 'Gowun Dodum', cursive;
+  --wobble: 14px 9px 13px 10px / 10px 13px 9px 14px;
+  --wobble-sm: 7px 5px 8px 4px / 5px 8px 4px 7px;
+
+  color-scheme: light;
+}
+
+/* ── 종이 ─────────────────────────────────── */
+[data-flavor='toss'] body {
+  background-color: var(--bg);
+  background-image: linear-gradient(transparent 31px, var(--rule) 31px, var(--rule) 32px);
+  background-size: 100% 32px;
+  background-attachment: local;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+[data-flavor='toss'] .app { gap: 18px; }
+[data-flavor='toss'] .page { gap: 18px; }
+
+[data-flavor='toss'] .card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px 7px 5px 8px;
+  box-shadow: 0 1px 0 var(--line), 0 10px 18px -14px rgba(110, 85, 50, 0.45);
+  padding: 20px 18px 18px;
+}
+[data-flavor='toss'] .divider { height: 0; background: none; border-top: 1.5px dashed var(--line-strong); }
+
+/* ── 글씨 ─────────────────────────────────── */
+[data-flavor='toss'] .brand {
+  font-family: var(--hand); font-weight: 700; font-size: 21px; color: var(--sky-deep); letter-spacing: 0;
+}
+[data-flavor='toss'] .brand::before { content: '✿ '; color: #f0a3b3; }
+
+[data-flavor='toss'] .page-title,
+[data-flavor='toss'] .home-head h2,
+[data-flavor='toss'] .date-nav h2 {
+  font-family: var(--hand); font-weight: 700; font-size: 34px; letter-spacing: 0; line-height: 1.1;
+  width: fit-content; padding: 0 6px; margin-left: -6px;
+  background: linear-gradient(transparent 58%, var(--butter) 58%, var(--butter) 90%, transparent 90%);
+}
+[data-flavor='toss'] .kind { font-family: var(--hand); font-size: 18px; color: var(--muted); }
+[data-flavor='toss'] .today-tag { font-family: var(--hand); font-size: 15px; background: var(--tape-pink); color: var(--ink); border-radius: 3px; }
+
+/* 카드 제목 = 마스킹테이프 */
+[data-flavor='toss'] .card h3 {
+  --tape: var(--tape-sky);
+  font-family: var(--hand); font-weight: 700; font-size: 21px; letter-spacing: 0; line-height: 1.25;
+  width: fit-content; padding: 2px 16px 0; margin-left: -6px;
+  background-color: var(--tape);
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 5px, transparent 5px 10px);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 25%, 100% 50%, calc(100% - 4px) 75%, 100% 100%, 0 100%, 4px 75%, 0 50%, 4px 25%);
+  transform: rotate(-1.2deg);
+}
+[data-flavor='toss'] .page > :nth-child(3n + 2) h3 { --tape: var(--tape-butter); transform: rotate(0.8deg); }
+[data-flavor='toss'] .page > :nth-child(3n) h3 { --tape: var(--tape-mint); transform: rotate(-0.6deg); }
+[data-flavor='toss'] .page > :nth-child(4n) h3 { --tape: var(--tape-pink); }
+[data-flavor='toss'] .seg-head h3 { font-size: 22px; }
+
+[data-flavor='toss'] .section-title { font-family: var(--hand); font-size: 23px; margin: 10px 0 -6px; }
+[data-flavor='toss'] .section-title::before { content: '★ '; color: #f3c64e; }
+[data-flavor='toss'] .label { font-family: var(--hand); font-size: 17px; color: var(--muted); }
+[data-flavor='toss'] .empty { font-family: var(--hand); font-size: 19px; }
+[data-flavor='toss'] .guide { font-family: var(--hand); font-size: 26px; line-height: 1.3; letter-spacing: 0; }
+[data-flavor='toss'] .card.empty h3 { margin-inline: auto; }
+
+/* ── 버튼 ─────────────────────────────────── */
+[data-flavor='toss'] .big-btn {
+  border: 1.5px dashed var(--line-strong); border-radius: var(--wobble); background: var(--surface);
+  font-family: var(--hand); font-weight: 700; font-size: 20px; letter-spacing: 0; color: var(--ink);
+}
+[data-flavor='toss'] .big-btn.primary,
+[data-flavor='toss'] .save-btn {
+  background: var(--sky); color: #fff; border: 1.5px solid var(--sky-deep); border-radius: var(--wobble);
+  box-shadow: 2px 3px 0 var(--sky-deep);
+  font-family: var(--hand); font-weight: 700; font-size: 20px; letter-spacing: 0;
+}
+[data-flavor='toss'] .big-btn.primary:active,
+[data-flavor='toss'] .save-btn:active { box-shadow: 0 1px 0 var(--sky-deep); transform: translate(2px, 2px); }
+[data-flavor='toss'] .link-btn {
+  font-family: var(--hand); font-size: 18px; color: var(--sky-deep);
+  text-decoration: underline wavy var(--sky-line); text-underline-offset: 4px;
+}
+[data-flavor='toss'] .icon-btn { border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+
+/* 칩 = 작은 라벨 스티커 */
+[data-flavor='toss'] .chip {
+  border: 1.5px solid var(--line-strong); border-radius: var(--wobble-sm); background: var(--surface); font-size: 14px;
+}
+[data-flavor='toss'] .chip[aria-pressed='true'] {
+  background: var(--sky-soft); border-color: var(--sky); color: var(--sky-deep); transform: rotate(-1.5deg);
+  box-shadow: 1px 2px 0 var(--sky-line);
+}
+[data-flavor='toss'] .chip.ghost { border-style: dashed; }
+
+[data-flavor='toss'] .badge {
+  font-family: var(--hand); font-size: 15px; font-weight: 700; border-radius: var(--wobble-sm); padding: 0 8px;
+  display: inline-flex; align-items: center; gap: 3px;
+}
+[data-flavor='toss'] .badge .sticker { filter: none; flex-shrink: 0; }
+
+[data-flavor='toss'] .seg-switch { background: var(--surface-2); border: 1px solid var(--line); }
+[data-flavor='toss'] .seg-switch button { font-family: var(--hand); font-size: 17px; }
+[data-flavor='toss'] .seg-switch button[aria-pressed='true'] { background: var(--tape-butter); box-shadow: none; color: var(--ink); }
+
+/* ── 입력: 줄 노트에 쓰는 느낌 ─────────────── */
+[data-flavor='toss'] textarea {
+  border: 1px solid var(--line); border-radius: var(--wobble-sm);
+  background: linear-gradient(transparent 29px, var(--rule) 29px, var(--rule) 30px) 0 9px / 100% 30px, var(--surface);
+  font-family: var(--hand); font-size: 20px; line-height: 30px; padding: 9px 13px;
+}
+[data-flavor='toss'] .text-input,
+[data-flavor='toss'] .add-tag input,
+[data-flavor='toss'] .times input,
+[data-flavor='toss'] .fix-box input[type='number'] { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--wobble-sm); }
+[data-flavor='toss'] .text-input:focus { box-shadow: 0 0 0 3px var(--butter); border-color: #e9c860; }
+[data-flavor='toss'] .photo-drop { border: 2px dashed var(--line-strong); border-radius: var(--wobble); background: var(--surface-2); font-family: var(--hand); font-size: 19px; }
+[data-flavor='toss'] .photo-drop img { border: 6px solid #fff; border-bottom-width: 18px; box-shadow: 0 3px 10px rgba(80, 60, 40, 0.22); transform: rotate(-1.5deg); margin: 12px; }
+[data-flavor='toss'] .fix-box,
+[data-flavor='toss'] .inside-box { background: var(--surface-2); border: 1px dashed var(--line-strong); border-radius: var(--wobble-sm); }
+[data-flavor='toss'] .inside-title { font-family: var(--hand); font-size: 18px; }
+
+/* ── 체감 = 얼굴 스티커 5개 ─────────────────── */
+[data-flavor='toss'] .comfort { border: 0; overflow: visible; gap: 4px; }
+[data-flavor='toss'] .comfort button,
+[data-flavor='toss'] .inside-box .comfort button {
+  border: 1.5px dashed transparent; border-radius: var(--wobble); background: transparent; padding: 8px 0 6px; gap: 4px;
+}
+[data-flavor='toss'] .comfort button span { font-family: var(--hand); font-size: 15px; font-weight: 700; color: var(--muted); }
+[data-flavor='toss'] .comfort button .sticker { transition: transform 200ms var(--ease); }
+[data-flavor='toss'] .comfort button[aria-pressed='true'] .sticker { transform: scale(1.14); }
+[data-flavor='toss'] .comfort .cold[aria-pressed='true'] { background: var(--cold-soft); border-color: var(--cold); }
+[data-flavor='toss'] .comfort .ok[aria-pressed='true'] { background: var(--ok-soft); border-color: var(--ok); }
+[data-flavor='toss'] .comfort .hot[aria-pressed='true'] { background: var(--hot-soft); border-color: var(--hot); }
+
+/* ── 스티커 공통: 흰 가장자리 + 살짝 그림자 ───── */
+[data-flavor='toss'] .sticker {
+  overflow: visible;
+  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)
+    drop-shadow(0 2px 1.5px rgba(90, 70, 40, 0.22));
+}
+
+/* ── 체크 = 손으로 그은 상자와 체크 ─────────── */
+[data-flavor='toss'] .ck-box {
+  width: 23px; height: 23px; border: 2px solid #8c7d6c; border-radius: 5px 8px 6px 9px / 8px 5px 9px 6px; background: var(--surface);
+}
+[data-flavor='toss'] .ck-item.on .ck-box { background: var(--surface); border-color: #8c7d6c; color: var(--sky); }
+[data-flavor='toss'] .ck-box svg { overflow: visible; width: 20px; height: 20px; transform: translate(2px, -3px) rotate(-6deg); stroke-width: 3; }
+[data-flavor='toss'] .ck-label { font-family: var(--hand); font-size: 20px; }
+[data-flavor='toss'] .ck-item.on .ck-label { text-decoration: line-through; text-decoration-color: #f0a3b3; text-decoration-thickness: 2px; }
+[data-flavor='toss'] .ck-tag { font-family: var(--hand); font-size: 14px; background: var(--tape-butter); color: var(--ink); border-radius: 3px; }
+[data-flavor='toss'] .ck-done { font-family: var(--hand); font-size: 19px; }
+
+/* ── 홈: 하루 온도선 = 색연필 + 날씨 스티커 ─── */
+[data-flavor='toss'] .strip-line polyline { stroke: #f2a8b6; stroke-width: 2.4; stroke-dasharray: 5 4; stroke-linecap: round; }
+[data-flavor='toss'] .strip-dot { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; background: var(--butter); border: 2px solid var(--ink); }
+[data-flavor='toss'] .strip-sticker { display: block; margin-top: 6px; transform: rotate(var(--tilt, -4deg)); line-height: 0; }
+[data-flavor='toss'] .strip-feels { font-family: var(--hand); font-size: 32px; letter-spacing: 0; margin-top: 2px; }
+[data-flavor='toss'] .strip-temp { font-size: 12px; }
+[data-flavor='toss'] .strip-mine { font-family: var(--hand); font-size: 16px; color: var(--sky-deep); background: var(--sky-soft); border-radius: 3px; padding: 0 5px; }
+[data-flavor='toss'] .strip-name { font-family: var(--hand); font-size: 19px; font-weight: 700; margin-top: 4px; }
+[data-flavor='toss'] .strip-tag { font-family: var(--hand); font-size: 14px; border-radius: 3px; background: var(--tape-mint); color: var(--ink); }
+[data-flavor='toss'] .strip-tag.rain { background: var(--tape-sky); color: var(--ink); }
+
+/* ── 조언 = 포스트잇 ───────────────────────── */
+[data-flavor='toss'] .advice {
+  position: relative; border: 0; border-radius: 2px; background: var(--postit);
+  padding: 14px 14px 12px; margin-top: 4px;
+  font-family: var(--hand); font-size: 19px; line-height: 1.35; color: var(--ink);
+  transform: rotate(-0.8deg);
+  box-shadow: 0 8px 12px -8px rgba(120, 95, 40, 0.45);
+}
+[data-flavor='toss'] .advice::before {
+  content: ''; position: absolute; top: -8px; left: 50%; width: 52px; height: 15px; margin-left: -26px;
+  background: var(--tape-pink); transform: rotate(3deg);
+}
+[data-flavor='toss'] .notice { background: #ffe3e6; border: 0; border-radius: 2px; transform: rotate(-0.5deg); }
+
+/* ── 비슷한 날·기록 = 폴라로이드 ───────────── */
+[data-flavor='toss'] .thumb {
+  width: 66px; height: 84px; padding: 4px 4px 13px; background: #fff; border-radius: 2px;
+  box-shadow: 0 3px 8px rgba(80, 60, 40, 0.22); transform: rotate(-3deg);
+}
+[data-flavor='toss'] .log-item:nth-child(even) .thumb { transform: rotate(2.5deg); }
+[data-flavor='toss'] .thumb.ph { border: 0; color: var(--faint); }
+[data-flavor='toss'] .thumb.ph.home { background: #fff; color: var(--sky); }
+[data-flavor='toss'] .log-item strong,
+[data-flavor='toss'] .match-body strong { font-family: var(--hand); font-size: 21px; }
+[data-flavor='toss'] .match-outfit { font-family: var(--hand); font-size: 19px; }
+[data-flavor='toss'] .match-row,
+[data-flavor='toss'] .feel-row { border-top: 1.5px dashed var(--line); }
+[data-flavor='toss'] .match-row:first-child,
+[data-flavor='toss'] .feel-row:first-child { border-top: 0; }
+[data-flavor='toss'] .mr-name,
+[data-flavor='toss'] .feel-row dt { font-family: var(--hand); font-size: 18px; font-weight: 700; }
+[data-flavor='toss'] .match-card.picked { border-color: var(--sky-line); }
+
+/* 다 적은 구간 = 도장 */
+[data-flavor='toss'] .seg-done {
+  background: transparent; color: var(--stamp); border: 2px solid var(--stamp); border-radius: 6px;
+  font-family: var(--hand); font-size: 16px; font-weight: 700; padding: 0 7px 0 5px;
+  transform: rotate(-8deg); opacity: 0.9;
+}
+[data-flavor='toss'] .badge.empty { border: 1.5px dashed var(--line-strong); }
+
+/* ── 아래 탭 = 노트 아래쪽 ─────────────────── */
+[data-flavor='toss'] .tabbar { background: var(--surface); border-top: 2px dashed var(--line-strong); }
+[data-flavor='toss'] .tabbar button { font-family: var(--hand); font-size: 16px; color: var(--muted); }
+[data-flavor='toss'] .tabbar .ico { border-radius: var(--wobble); }
+[data-flavor='toss'] .tabbar button[aria-current='page'] { color: var(--ink); }
+[data-flavor='toss'] .tabbar button[aria-current='page'] .ico { background: var(--butter); transform: rotate(-4deg); }
+[data-flavor='toss'] .savebar { background: var(--bg); border-top: 2px dashed var(--line-strong); }
+[data-flavor='toss'] .savebar .msg { font-family: var(--hand); font-size: 17px; }
+
+[data-flavor='toss'] .steps li { font-family: var(--hand); font-size: 15px; }
+[data-flavor='toss'] .ob-title { font-family: var(--hand); font-size: 26px !important; }
+[data-flavor='toss'] .dong-picked { background: var(--tape-butter); border-radius: var(--wobble-sm); }
+[data-flavor='toss'] .dong-picked strong { font-family: var(--hand); font-size: 20px; color: var(--ink); }
+
+/* ── 움직임: 스티커는 톡 붙고, 고른 얼굴은 살짝 흔들린다 ── */
+@keyframes sticker-in {
+  0% { opacity: 0; transform: rotate(var(--tilt, -4deg)) scale(0.4); }
+  70% { opacity: 1; transform: rotate(var(--tilt, -4deg)) scale(1.12); }
+  100% { transform: rotate(var(--tilt, -4deg)) scale(1); }
+}
+@keyframes wiggle {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.2) rotate(-10deg); }
+  60% { transform: scale(1.18) rotate(8deg); }
+  100% { transform: scale(1.14) rotate(0); }
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: rotate(-8deg) scale(1.8); }
+  100% { opacity: 0.9; transform: rotate(-8deg) scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-flavor='toss'] .strip-sticker { animation: sticker-in 420ms var(--ease) backwards; }
+  [data-flavor='toss'] .strip-col:nth-child(3) .strip-sticker { animation-delay: 70ms; }
+  [data-flavor='toss'] .strip-col:nth-child(4) .strip-sticker { animation-delay: 140ms; }
+  [data-flavor='toss'] .strip-col:nth-child(5) .strip-sticker { animation-delay: 210ms; }
+  [data-flavor='toss'] .comfort button[aria-pressed='true'] .sticker { animation: wiggle 420ms var(--ease); }
+  [data-flavor='toss'] .seg-done { animation: stamp 260ms var(--ease) backwards; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-flavor='toss'] .advice { animation: fade-in 260ms var(--ease) backwards; }
+}
+
+/* 손글씨 글꼴은 자간이 넓어서 조금 좁힌다 */
+[data-flavor='toss'] :is(.brand, .page-title, .home-head h2, .date-nav h2, .kind, .today-tag, .card h3, .section-title, .label,
+  .empty, .guide, .big-btn, .save-btn, .link-btn, .badge, .seg-switch button, textarea, .photo-drop, .inside-title,
+  .comfort button span, .ck-label, .ck-tag, .ck-done, .strip-feels, .strip-mine, .strip-name, .strip-tag, .advice,
+  .log-item strong, .match-body strong, .match-outfit, .mr-name, .feel-row dt, .seg-done, .tabbar button,
+  .savebar .msg, .steps li, .ob-title, .dong-picked strong) {
+  letter-spacing: -0.04em;
+}

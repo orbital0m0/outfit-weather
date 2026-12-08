@@ -6,13 +6,15 @@ import { draftFromLog } from '../lib/draft';
 import { guideFor } from '../lib/guide';
 import { comfortInfo, deltaText, findSimilarDays, type DayMatch, type TodaySegment } from '../lib/match';
 import { segmentFromPreset, weekdayPresets } from '../lib/record';
-import { fetchDayWeather, segmentWeather } from '../lib/weather';
+import { fetchDayWeather, segmentSky, segmentWeather } from '../lib/weather';
 import type { getStore } from '../lib/db';
 import { OutfitChecklist } from './OutfitChecklist';
 import { FeelCard } from './FeelCard';
 import { insideFeel, outdoorFeel, roomFeel } from '../lib/feel';
 import { RoutineCard } from './RoutineCard';
 import { ExpenseCard } from './ExpenseCard';
+import { TOSS } from '../lib/flavor';
+import { FaceSticker, WeatherSticker } from './Sticker';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
 
@@ -36,7 +38,17 @@ function Thumb({ blob }: { blob?: Blob }) {
 }
 
 // 하루 온도선: 구간별 체감온도를 점으로 찍고 이어서, 하루 중 언제 춥고 따뜻한지 한눈에 보여준다
-function DayLine({ segs, todaySegs, offset }: { segs: Segment[]; todaySegs: TodaySegment[]; offset: number | null }) {
+function DayLine({
+  segs,
+  todaySegs,
+  offset,
+  weather,
+}: {
+  segs: Segment[];
+  todaySegs: TodaySegment[];
+  offset: number | null;
+  weather: Record<string, DayWeather>;
+}) {
   const values = segs.map((s) => todaySegs.find((t) => t.seg.id === s.id)?.wx);
   const feels = values.filter((v): v is NonNullable<typeof v> => !!v).map((v) => v.feelsLike);
   const lo = Math.min(...feels);
@@ -59,6 +71,11 @@ function DayLine({ segs, todaySegs, offset }: { segs: Segment[]; todaySegs: Toda
         return (
           <div className="strip-col" key={s.id}>
             <div className="strip-plot">{wx && <span className="strip-dot" style={{ top: y(wx.feelsLike) }} />}</div>
+            {TOSS && wx && (
+              <span className="strip-sticker" style={{ '--tilt': `${(i % 2 ? 1 : -1) * (4 + i)}deg` } as CSSProperties}>
+                <WeatherSticker sky={segmentSky(weather[s.place.key]?.hours, s, wx.rain)} size={38} />
+              </span>
+            )}
             <span className="strip-feels">{wx ? `${wx.feelsLike}°` : '…'}</span>
             <span className="strip-temp">{wx ? `기온 ${wx.temp}°` : ''}</span>
             {wx && offset != null && s.setting !== 'indoor' && <span className="strip-mine">나에게 {Math.round(wx.feelsLike + offset)}°</span>}
@@ -145,7 +162,7 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
           <h3>오늘 바깥 날씨</h3>
           {sample && <span className="badge">예시 날씨</span>}
         </div>
-        <DayLine segs={segs} todaySegs={todaySegs} offset={showMine ? outdoor.offset : null} />
+        <DayLine segs={segs} todaySegs={todaySegs} offset={showMine ? outdoor.offset : null} weather={weather} />
         <p className="sub">
           큰 숫자는 체감온도예요.{showMine ? ' 파란 숫자는 내 기록으로 고친 체감이에요.' : ''}
           {rainy ? ' 오늘 비 소식이 있어요. 우산을 챙기세요.' : ''}
@@ -212,7 +229,10 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
                         <span className="mr-feels">체감 {x.pastWx.feelsLike}°</span>
                         <span className="mr-right">
                           {extras.length > 0 && <span className="mr-extra">{extras.join(', ')}</span>}
-                          <span className={`badge ${c?.tone ?? ''}`}>{c?.label}</span>
+                          <span className={`badge ${c?.tone ?? ''}`}>
+                            {TOSS && x.past.comfort != null && <FaceSticker value={x.past.comfort} size={18} />}
+                            {c?.label}
+                          </span>
                         </span>
                       </li>
                     );
@@ -248,8 +268,8 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
         오늘 옷차림 기록하기
       </button>
 
-      <RoutineCard store={store} date={today} routines={settings.routines} />
-      <ExpenseCard store={store} date={today} />
+      {!TOSS && <RoutineCard store={store} date={today} routines={settings.routines} />}
+      {!TOSS && <ExpenseCard store={store} date={today} />}
     </>
   );
 }

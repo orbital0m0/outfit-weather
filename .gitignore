@@ -25,3 +25,4 @@ dist-ssr
 
 # 미리보기용 단일 HTML 빌드
 dist-preview
+dist-toss-preview

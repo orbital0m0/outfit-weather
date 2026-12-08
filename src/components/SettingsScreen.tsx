@@ -5,6 +5,7 @@ import { DongSearch } from './DongSearch';
 import { SENSITIVITY } from '../lib/constants';
 import { RoutineEditor } from './RoutineEditor';
 import { RouteEditor, TimesEditor, placeFromDong, splitRegion, timesValid } from './SetupParts';
+import { TOSS } from '../lib/flavor';
 
 interface Props {
   places: Place[];
@@ -54,10 +55,12 @@ export function SettingsScreen({ places, settings, onPlace, onRemoveWork, onSett
         <p className="sub">"나에게 체감"의 시작값이에요. 기록이 쌓이면 기록을 더 믿어요.</p>
       </section>
 
-      <section className="card">
-        <h3>하루 루틴</h3>
-        <RoutineEditor value={settings.routines} onChange={(routines) => onSettings({ ...settings, routines })} />
-      </section>
+      {!TOSS && (
+        <section className="card">
+          <h3>하루 루틴</h3>
+          <RoutineEditor value={settings.routines} onChange={(routines) => onSettings({ ...settings, routines })} />
+        </section>
+      )}
 
       <section className="card">
         <h3>평소 출퇴근 이동수단</h3>

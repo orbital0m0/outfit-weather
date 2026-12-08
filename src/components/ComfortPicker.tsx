@@ -1,5 +1,7 @@
 import type { Comfort } from '../types';
 import { COMFORT } from '../lib/constants';
+import { TOSS } from '../lib/flavor';
+import { FaceSticker } from './Sticker';
 
 interface Props {
   value?: Comfort;
@@ -17,7 +19,7 @@ export function ComfortPicker({ value, onChange }: Props) {
           aria-pressed={value === c.value}
           onClick={() => onChange(c.value)}
         >
-          <i className="dot" aria-hidden="true" />
+          {TOSS ? <FaceSticker value={c.value} size={32} /> : <i className="dot" aria-hidden="true" />}
           <span>{c.label}</span>
         </button>
       ))}

@@ -10,7 +10,7 @@ export async function fetchDayWeather(place: Place, ymd: string): Promise<DayWea
   const params = new URLSearchParams({
     latitude: String(place.lat),
     longitude: String(place.lon),
-    hourly: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation',
+    hourly: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,cloud_cover',
     wind_speed_unit: 'ms',
     timezone: 'Asia/Seoul',
     start_date: ymd,
@@ -30,6 +30,7 @@ export async function fetchDayWeather(place: Place, ymd: string): Promise<DayWea
       wind: h.wind_speed_10m[i],
       humidity: h.relative_humidity_2m[i],
       precip: h.precipitation[i],
+      cloud: h.cloud_cover?.[i],
     }));
     if (hours.length !== 24 || hours.some((x) => x.temp == null)) throw new Error('incomplete');
     return { hours, source: 'open-meteo' };
@@ -60,6 +61,7 @@ function sampleDay(place: Place, ymd: string): HourlyWeather[] {
       wind: round1(wind),
       humidity,
       precip: 0,
+      cloud: (seed * 13 + hour * 5) % 100,
     };
   });
 }
@@ -85,7 +87,7 @@ export function segmentWeather(hours: HourlyWeather[] | undefined, seg: Segment)
   const to = Math.max(from, hourOf(seg.end) - (seg.end.endsWith(':00') ? 1 : 0));
   const slice = hours.filter((h) => h.hour >= from && h.hour <= to);
   if (!slice.length) return null;
-  const avg = (k: keyof HourlyWeather) => slice.reduce((s, h) => s + h[k], 0) / slice.length;
+  const avg = (k: 'temp' | 'feelsLike' | 'wind') => slice.reduce((s, h) => s + h[k], 0) / slice.length;
   const base = {
     temp: Math.round(avg('temp')),
     feelsLike: Math.round(avg('feelsLike')),
@@ -106,4 +108,17 @@ export function segmentWeather(hours: HourlyWeather[] | undefined, seg: Segment)
     };
   }
   return { ...base, corrected: false };
+}
+
+// 다꾸 스티커용 하늘 모양: 비 > 밤(달) > 구름 양
+export type Sky = 'sun' | 'partly' | 'cloud' | 'rain' | 'moon';
+export function segmentSky(hours: HourlyWeather[] | undefined, seg: Segment, rain: boolean): Sky {
+  if (rain) return 'rain';
+  const from = hourOf(seg.start);
+  if (from >= 18 || from < 6) return 'moon';
+  const to = Math.max(from, hourOf(seg.end) - (seg.end.endsWith(':00') ? 1 : 0));
+  const clouds = (hours ?? []).filter((h) => h.hour >= from && h.hour <= to && h.cloud != null).map((h) => h.cloud!);
+  if (!clouds.length) return 'sun';
+  const c = clouds.reduce((a, b) => a + b, 0) / clouds.length;
+  return c >= 70 ? 'cloud' : c >= 30 ? 'partly' : 'sun';
 }

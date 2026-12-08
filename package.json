@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --mode toss",
     "lint": "oxlint",
     "preview": "vite preview",
-    "build:preview": "tsc -b && vite build --mode preview"
+    "build:preview": "tsc -b && vite build --mode preview",
+    "build:toss-preview": "tsc -b && vite build --mode toss-preview",
+    "dev:toss": "vite --mode toss"
   },
   "dependencies": {
+    "@fontsource/gaegu": "^5.3.1",
+    "@fontsource/gowun-dodum": "^5.3.1",
     "dexie": "^4.4.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

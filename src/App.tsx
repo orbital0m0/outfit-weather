@@ -11,19 +11,27 @@ import { Onboarding } from './components/Onboarding';
 import { SettingsScreen } from './components/SettingsScreen';
 import { placeFromDong } from './components/SetupParts';
 import { Icon, type IconName } from './components/Icon';
+import { TOSS } from './lib/flavor';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
 type Tab = 'home' | 'record' | 'todo' | 'review' | 'settings';
 
 const RECENT_LIMIT = 3;
 
-const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: 'home', label: '오늘', icon: 'home' },
-  { id: 'record', label: '옷차림', icon: 'hanger' },
-  { id: 'todo', label: '할 일', icon: 'todo' },
-  { id: 'review', label: '돌아보기', icon: 'calendar' },
-  { id: 'settings', label: '설정', icon: 'sliders' },
-];
+const TABS: { id: Tab; label: string; icon: IconName }[] = TOSS
+  ? [
+      { id: 'home', label: '오늘', icon: 'home' },
+      { id: 'record', label: '기록', icon: 'hanger' },
+      { id: 'review', label: '돌아보기', icon: 'calendar' },
+      { id: 'settings', label: '설정', icon: 'sliders' },
+    ]
+  : [
+      { id: 'home', label: '오늘', icon: 'home' },
+      { id: 'record', label: '옷차림', icon: 'hanger' },
+      { id: 'todo', label: '할 일', icon: 'todo' },
+      { id: 'review', label: '돌아보기', icon: 'calendar' },
+      { id: 'settings', label: '설정', icon: 'sliders' },
+    ];
 
 export default function App() {
   const [store, setStore] = useState<Store | null>(null);
@@ -130,7 +138,7 @@ export default function App() {
             onAddPlace={addSavedPlace}
           />
         )}
-        {tab === 'todo' && <TodoScreen store={store} />}
+        {!TOSS && tab === 'todo' && <TodoScreen store={store} />}
         {tab === 'review' && (
           <ReviewScreen
             store={store}
@@ -159,7 +167,7 @@ export default function App() {
       </div>
 
       <nav className="tabbar" aria-label="화면">
-        <div className="inner">
+        <div className="inner" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
           {TABS.map((t) => (
             <button
               key={t.id}

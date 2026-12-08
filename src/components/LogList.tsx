@@ -1,3 +1,5 @@
+import { TOSS } from '../lib/flavor';
+import { FaceSticker } from './Sticker';
 import { useEffect, useState } from 'react';
 import type { DailyLog } from '../types';
 import { COMFORT } from '../lib/constants';
@@ -71,6 +73,7 @@ export function LogList({ store, onOpen }: { store: Store; onOpen: (date: string
                     const wx = segmentWeather(l.hourly[s.place.key], s);
                     return (
                       <span key={s.id} className={`badge ${c?.tone ?? 'empty'}`}>
+                        {TOSS && c && <FaceSticker value={c.value} size={18} />}
                         {s.label} {c ? `${wx ? `${wx.feelsLike}° ` : ''}${c.label}` : '안 적음'}
                       </span>
                     );

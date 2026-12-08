@@ -30,6 +30,7 @@ export interface HourlyWeather {
   wind: number; // m/s
   humidity: number;
   precip: number; // mm
+  cloud?: number; // 구름 양 % (스티커용, 예전 기록엔 없음)
 }
 
 export interface DayWeather {
