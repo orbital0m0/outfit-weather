@@ -8,12 +8,12 @@ import type { Cover } from '../types';
 
 // 토스 버전 다이어리 색: 투톤(진한 색 / 옅은 색) 4가지
 export const COVERS: { value: Cover; label: string; main: string; sub: string }[] = [
-  { value: 'violet', label: '바이올렛·베이비블루', main: '#8b7fc7', sub: '#cfe3f6' },
+  { value: 'blue', label: '하늘색·바이올렛', main: '#5a93c8', sub: '#d9d4f2' },
   { value: 'pink', label: '베이비핑크·로즈핑크', main: '#d77f97', sub: '#f8dfe5' },
   { value: 'apple', label: '그린애플·옐로우', main: '#79ad55', sub: '#f9eaa8' },
   { value: 'ivory', label: '아이보리·그레이', main: '#8d8a84', sub: '#efe9da' },
 ];
 
-export function applyCover(cover: Cover = 'violet') {
+export function applyCover(cover: Cover = 'blue') {
   document.documentElement.dataset.cover = cover;
 }

@@ -64,7 +64,7 @@ export function SettingsScreen({ places, settings, onPlace, onRemoveWork, onSett
                 key={c.value}
                 type="button"
                 className="chip cover-chip"
-                aria-pressed={(settings.cover ?? 'violet') === c.value}
+                aria-pressed={(settings.cover ?? 'blue') === c.value}
                 onClick={() => onSettings({ ...settings, cover: c.value })}
               >
                 <i className="swatch" style={{ background: `linear-gradient(135deg, ${c.main} 50%, ${c.sub} 50%)` }} aria-hidden="true" />

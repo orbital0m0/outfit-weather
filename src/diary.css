@@ -5,10 +5,11 @@
    글꼴은 날짜·숫자 세리프 + 나머지 고운돋움 하나로. 색은 설정 > 다이어리 색(투톤 4가지).
    모든 규칙은 [data-flavor='toss'] 아래에만 있어서 개인용 화면에는 영향이 없다. */
 :root[data-flavor='toss'] {
-  --c: #8b7fc7;
-  --c-deep: #6a5eae;
-  --c-tint: #f3f1fa;
-  --c-sub: #cfe3f6;
+  /* 기본: 원래 앱의 하늘색 + 짝꿍 바이올렛 */
+  --c: #5a93c8;
+  --c-deep: #3479b5;
+  --c-tint: #eef4fa;
+  --c-sub: #d9d4f2;
 
   --bg: #fdfcfb;
   --surface: rgba(255, 255, 255, 0.78);
@@ -237,15 +238,13 @@
 [data-flavor='toss'] .mc-legend .mc-dot { margin: 0; }
 
 /* ── 아래 탭: 얇은 한 줄, 지금 탭만 색 ───── */
-[data-flavor='toss'] { --nav-h: 52px; }
+[data-flavor='toss'] { --nav-h: 48px; }
 [data-flavor='toss'] .tabbar { background: #fff; border-top: 1px solid var(--line-strong); }
 [data-flavor='toss'] .tabbar .inner { gap: 0; padding: 0; align-items: stretch; }
 [data-flavor='toss'] .tabbar button {
-  flex-direction: row; gap: 5px; height: auto; background: none; border-radius: 0; color: var(--faint); font-size: 13px; font-weight: 400;
+  flex-direction: row; gap: 5px; height: auto; background: none; border-radius: 0; color: var(--faint); font-size: 14px; font-weight: 400;
 }
 [data-flavor='toss'] .tabbar button[aria-current='page'] { color: var(--c-deep); background: none; box-shadow: inset 0 2px 0 var(--c); }
-[data-flavor='toss'] .tabbar .ico { width: auto; height: auto; background: none !important; }
-[data-flavor='toss'] .tabbar svg { width: 18px; height: 18px; }
 [data-flavor='toss'] .savebar { background: var(--bg); border-top: 1px solid var(--line-strong); }
 
 [data-flavor='toss'] .steps li.done { border-color: var(--c-sub); }

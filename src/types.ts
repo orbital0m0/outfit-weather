@@ -81,7 +81,7 @@ export interface DailyLog {
 
 export type WeekdaySegment = 'commute' | 'lunch' | 'day' | 'evening';
 
-export type Cover = 'ivory' | 'pink' | 'violet' | 'apple';
+export type Cover = 'blue' | 'pink' | 'apple' | 'ivory';
 
 export interface Settings {
   onboarded: boolean; // 온보딩(집·회사 등록)을 마쳤는지
