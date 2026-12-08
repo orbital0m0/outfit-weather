@@ -25,12 +25,12 @@ npm run build          # 배포용 PWA 빌드 → dist/
 npm run build:preview  # 단일 HTML 미리보기 빌드 → dist-preview/
 ```
 
-## 토스 버전 (옷차림만, 다꾸 노트 스킨)
+## 토스 버전 (옷차림만, 플래너 스킨)
 같은 코드에서 빌드 모드로 나눈다. `src/lib/flavor.ts`의 `TOSS`가 기준.
 
 - 화면: 오늘·기록·돌아보기·설정 4탭. 루틴·할 일·지출은 빠진다.
-- 디자인: `src/diary.css` (줄 노트 종이, 마스킹테이프 제목, 포스트잇 조언, 얼굴·날씨 스티커 `Sticker.tsx`). 라이트 고정.
-- 글꼴: Gaegu + 고운돋움 (OFL, `@fontsource`로 앱에 묶음).
+- 디자인: `src/diary.css` (모눈 종이, 세리프 날짜, 시간 눈금 형광펜 막대, 하트 체크, 미니 달력, 월 인덱스 탭 `Planner.tsx`, 얼굴·날씨 스티커 `Sticker.tsx`). 다이어리 색 4가지. 라이트 고정.
+- 글꼴: Cormorant Garamond(날짜·숫자) + 고운돋움(본문) + Gaegu(직접 쓴 글) — 모두 OFL, `@fontsource`로 앱에 묶음.
 - 저장소: IndexedDB `outfit-weather-toss` (개인용과 따로).
 
 ```bash

@@ -5,6 +5,7 @@ import { EXPENSE_CATEGORIES, categoryLabel, monthStartOf, weekStartOf, won } fro
 import type { getStore } from '../lib/db';
 import { LogList } from './LogList';
 import { TOSS } from '../lib/flavor';
+import { MiniCalendar } from './Planner';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
 type View = 'outfit' | 'money' | 'routine';
@@ -21,6 +22,8 @@ export function ReviewScreen({ store, routines, onOpenLog }: Props) {
     return (
       <>
         <h1 className="page-title">돌아보기</h1>
+        <MiniCalendar store={store} onOpen={onOpenLog} />
+        <h3 className="section-title">기록한 날</h3>
         <LogList store={store} onOpen={onOpenLog} />
       </>
     );

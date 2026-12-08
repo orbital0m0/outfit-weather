@@ -15,6 +15,7 @@ import { RoutineCard } from './RoutineCard';
 import { ExpenseCard } from './ExpenseCard';
 import { TOSS } from '../lib/flavor';
 import { FaceSticker, WeatherSticker } from './Sticker';
+import { HIGHLIGHT, PlannerDate, TimeBars } from './Planner';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
 
@@ -69,7 +70,7 @@ function DayLine({
       {segs.map((s, i) => {
         const wx = values[i];
         return (
-          <div className="strip-col" key={s.id}>
+          <div className="strip-col" key={s.id} style={{ '--hl': HIGHLIGHT[i % HIGHLIGHT.length] } as CSSProperties}>
             <div className="strip-plot">{wx && <span className="strip-dot" style={{ top: y(wx.feelsLike) }} />}</div>
             {TOSS && wx && (
               <span className="strip-sticker" style={{ '--tilt': `${(i % 2 ? 1 : -1) * (4 + i)}deg` } as CSSProperties}>
@@ -153,7 +154,7 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
   return (
     <>
       <div className="home-head">
-        <h2>{formatDate(today)}</h2>
+        {TOSS ? <PlannerDate ymd={today} /> : <h2>{formatDate(today)}</h2>}
         <span className="kind">{rest ? '쉬는 날, 외출한다면' : '평일'}</span>
       </div>
 
@@ -162,6 +163,7 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
           <h3>오늘 바깥 날씨</h3>
           {sample && <span className="badge">예시 날씨</span>}
         </div>
+        {TOSS && <TimeBars segs={segs} />}
         <DayLine segs={segs} todaySegs={todaySegs} offset={showMine ? outdoor.offset : null} weather={weather} />
         <p className="sub">
           큰 숫자는 체감온도예요.{showMine ? ' 파란 숫자는 내 기록으로 고친 체감이에요.' : ''}

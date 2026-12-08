@@ -1,3 +1,5 @@
+import { TOSS } from '../lib/flavor';
+import { PlannerDate } from './Planner';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
@@ -162,7 +164,7 @@ export function RecordScreen({ store, places, settings, onSettings, date, onDate
     <>
       <div className="date-nav">
         <div className="date-text">
-          <h2>{formatDate(date)}</h2>
+          {TOSS ? <PlannerDate ymd={date} /> : <h2>{formatDate(date)}</h2>}
           <span className="kind">
             {rest ? '쉬는 날' : '평일'}
             {date === today && <span className="today-tag">오늘</span>}

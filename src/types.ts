@@ -81,6 +81,8 @@ export interface DailyLog {
 
 export type WeekdaySegment = 'commute' | 'lunch' | 'day' | 'evening';
 
+export type Cover = 'ivory' | 'pink' | 'violet' | 'apple';
+
 export interface Settings {
   onboarded: boolean; // 온보딩(집·회사 등록)을 마쳤는지
   recordMode: 'photo' | 'memo'; // 기본 기록 방식
@@ -88,6 +90,7 @@ export interface Settings {
   weekdayTimes: Record<WeekdaySegment, { start: string; end: string }>; // 평일 구간 기본 시간
   routines: RoutineItem[]; // 하루 루틴 목록
   coldSensitivity?: ColdSensitivity; // 개인 체감 계산의 시작값
+  cover?: Cover; // 토스 버전 다이어리 색
 }
 
 export interface OutfitDraftItem {

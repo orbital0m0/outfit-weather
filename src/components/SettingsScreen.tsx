@@ -5,7 +5,7 @@ import { DongSearch } from './DongSearch';
 import { SENSITIVITY } from '../lib/constants';
 import { RoutineEditor } from './RoutineEditor';
 import { RouteEditor, TimesEditor, placeFromDong, splitRegion, timesValid } from './SetupParts';
-import { TOSS } from '../lib/flavor';
+import { COVERS, TOSS } from '../lib/flavor';
 
 interface Props {
   places: Place[];
@@ -54,6 +54,26 @@ export function SettingsScreen({ places, settings, onPlace, onRemoveWork, onSett
         </div>
         <p className="sub">"나에게 체감"의 시작값이에요. 기록이 쌓이면 기록을 더 믿어요.</p>
       </section>
+
+      {TOSS && (
+        <section className="card">
+          <h3>다이어리 색</h3>
+          <div className="chips" role="group" aria-label="다이어리 색">
+            {COVERS.map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                className="chip cover-chip"
+                aria-pressed={(settings.cover ?? 'violet') === c.value}
+                onClick={() => onSettings({ ...settings, cover: c.value })}
+              >
+                <i className="swatch" style={{ background: `linear-gradient(135deg, ${c.main} 50%, ${c.sub} 50%)` }} aria-hidden="true" />
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {!TOSS && (
         <section className="card">

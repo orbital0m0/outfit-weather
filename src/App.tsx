@@ -11,7 +11,8 @@ import { Onboarding } from './components/Onboarding';
 import { SettingsScreen } from './components/SettingsScreen';
 import { placeFromDong } from './components/SetupParts';
 import { Icon, type IconName } from './components/Icon';
-import { TOSS } from './lib/flavor';
+import { TOSS, applyCover } from './lib/flavor';
+import { MonthIndex, YearMonth } from './components/Planner';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
 type Tab = 'home' | 'record' | 'todo' | 'review' | 'settings';
@@ -48,6 +49,10 @@ export default function App() {
       setStore(s);
     });
   }, []);
+
+  useEffect(() => {
+    if (TOSS) applyCover(settings.cover);
+  }, [settings.cover]);
 
   // 구간 카드에 보여줄 장소: 집, 회사, 최근에 쓴 다른 장소 몇 곳
   const chipPlaces = useMemo(() => {
@@ -117,6 +122,7 @@ export default function App() {
     <main className="app">
       <header className="topbar">
         <span className="brand">그날의 옷</span>
+        {TOSS && <YearMonth />}
       </header>
 
       {!store.persistent && (
@@ -165,6 +171,8 @@ export default function App() {
           </>
         )}
       </div>
+
+      {TOSS && <MonthIndex month={new Date().getMonth() + 1} />}
 
       <nav className="tabbar" aria-label="화면">
         <div className="inner" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
