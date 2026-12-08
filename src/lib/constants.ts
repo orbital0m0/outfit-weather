@@ -81,9 +81,10 @@ export interface SegmentPreset {
 // 평일 기본 4구간 (설정에서 바꿀 수 있게 할 예정)
 export const WEEKDAY_PRESET: SegmentPreset[] = [
   { type: 'commute', label: '출근길', start: '08:10', end: '08:50', placeKey: 'home', setting: 'outdoor', askTransport: true },
+  // 사무실: 출근길이 끝난 뒤부터 퇴근길 시작까지 (시간은 weekdayPresets에서 자동으로 맞춘다). 점심은 그 사이 잠깐 밖.
+  { type: 'day', label: '사무실', start: '08:50', end: '18:10', placeKey: 'work', setting: 'indoor', askTransport: false },
   { type: 'lunch', label: '점심', start: '12:00', end: '13:00', placeKey: 'work', setting: 'outdoor', askTransport: false },
-  { type: 'day', label: '낮', start: '13:00', end: '18:00', placeKey: 'work', setting: 'indoor', askTransport: false },
-  { type: 'evening', label: '밤', start: '19:00', end: '20:00', placeKey: 'home', setting: 'outdoor', askTransport: true },
+  { type: 'evening', label: '퇴근길', start: '18:10', end: '18:50', placeKey: 'home', setting: 'outdoor', askTransport: true },
 ];
 
 export const OUTING_PRESET: SegmentPreset = {

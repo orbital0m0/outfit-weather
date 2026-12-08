@@ -26,8 +26,11 @@ export function segmentFromPreset(p: SegmentPreset, places: Place[], settings?: 
 
 // 설정의 평일 구간 기본 시간을 반영한 프리셋
 export function weekdayPresets(settings: Settings): SegmentPreset[] {
+  const times = settings.weekdayTimes;
   return WEEKDAY_PRESET.map((p) => {
-    const t = settings.weekdayTimes[p.type as keyof Settings['weekdayTimes']];
+    // 사무실은 출근길 끝 ~ 퇴근길 시작으로 항상 맞춘다
+    if (p.type === 'day' && times.commute && times.evening) return { ...p, start: times.commute.end, end: times.evening.start };
+    const t = times[p.type as keyof Settings['weekdayTimes']];
     return t ? { ...p, start: t.start, end: t.end } : p;
   });
 }

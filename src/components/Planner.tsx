@@ -75,7 +75,7 @@ export function TimeBars({ segs }: { segs: Segment[] }) {
           return (
             <span
               key={s.id}
-              className={`tb-bar${i % 2 ? ' low' : ''}`}
+              className={`tb-bar${i % 2 ? ' low' : ''}${s.setting === 'indoor' ? ' indoor' : ''}`}
               style={{ left: pos(a), width: `calc(${pos(b)} - ${pos(a)})`, '--hl': HIGHLIGHT[i % HIGHLIGHT.length] } as CSSProperties}
             >
               <em>{s.label}</em>

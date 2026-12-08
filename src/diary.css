@@ -171,6 +171,7 @@
 [data-flavor='toss'] .tb-noon { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); }
 [data-flavor='toss'] .tb-bar { position: absolute; top: 22px; height: 10px; background: var(--hl); opacity: 0.9; border-radius: 1px; }
 [data-flavor='toss'] .tb-bar em { position: absolute; bottom: 100%; left: 0; margin-bottom: 1px; font-style: normal; font-size: 12.5px; line-height: 1; color: var(--ink); white-space: nowrap; }
+[data-flavor='toss'] .tb-bar.indoor { opacity: 1; background: color-mix(in srgb, var(--hl) 55%, transparent); height: 6px; top: 24px; }
 [data-flavor='toss'] .tb-bar.low em { bottom: auto; top: 100%; margin: 3px 0 0; }
 
 [data-flavor='toss'] .strip { margin-top: 0; }

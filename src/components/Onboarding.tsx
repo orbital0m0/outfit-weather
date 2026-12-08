@@ -43,7 +43,7 @@ export function Onboarding({ settings, onDone }: Props) {
       {step === 0 && (
         <>
           <h3 className="ob-title">집은 어느 동네예요?</h3>
-          <p className="sub">출근길과 밤 구간 날씨를 이 동네 기준으로 가져와요. 동 이름까지만 저장해요.</p>
+          <p className="sub">출근길과 퇴근길 날씨를 이 동네 기준으로 가져와요. 동 이름까지만 저장해요.</p>
           <DongSearch
             id="ob-home"
             label="집 동네"
@@ -57,7 +57,7 @@ export function Onboarding({ settings, onDone }: Props) {
       {step === 1 && (
         <>
           <h3 className="ob-title">회사는 어느 동네예요?</h3>
-          <p className="sub">점심과 낮 구간 날씨는 회사 동네 기준이에요.</p>
+          <p className="sub">사무실과 점심 날씨는 회사 동네 기준이에요.</p>
           {!noWork && (
             <DongSearch
               id="ob-work"
@@ -78,7 +78,7 @@ export function Onboarding({ settings, onDone }: Props) {
         <>
           <h3 className="ob-title">평소 출퇴근은 어떻게 해요?</h3>
           <p className="sub">
-            여러 개 고를 수 있어요. 매일 출근길·밤 구간에 자동으로 채워지고, 다른 날만 바꾸면 돼요. 건너뛰어도 괜찮아요.
+            여러 개 고를 수 있어요. 매일 출근길·퇴근길에 자동으로 채워지고, 다른 날만 바꾸면 돼요. 건너뛰어도 괜찮아요.
           </p>
           <RouteEditor value={route} onChange={setRoute} />
           <span className="label">추위는 어떻게 타요?</span>

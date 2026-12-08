@@ -51,6 +51,16 @@ export function TimesEditor({
     <div className="times-list">
       {WEEKDAY_PRESET.map((p) => {
         const key = p.type as WeekdaySegment;
+        if (key === 'day')
+          return (
+            <div className="times-row" key={key}>
+              <span className="times-name">{p.label}</span>
+              <span className="sub">
+                {value.commute.end} – {value.evening.start} (출근길 끝부터 퇴근길 시작까지 자동)
+              </span>
+              {value.commute.end >= value.evening.start && <p className="error times-err">퇴근길은 출근길보다 늦어야 해요.</p>}
+            </div>
+          );
         const t = value[key];
         const bad = t.start >= t.end;
         return (
@@ -81,4 +91,5 @@ export function TimesEditor({
   );
 }
 
-export const timesValid = (v: Settings['weekdayTimes']) => Object.values(v).every((t) => t.start < t.end);
+export const timesValid = (v: Settings['weekdayTimes']) =>
+  [v.commute, v.lunch, v.evening].every((t) => t.start < t.end) && v.commute.end < v.evening.start;

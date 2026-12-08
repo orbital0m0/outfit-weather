@@ -64,7 +64,7 @@ export function FeelCard({ outdoor, inside, room, sensitivity, onSensitivity }: 
         </div>
         <div className="feel-row">
           <dt>사무실</dt>
-          <dd>{roomText ?? '아직 기록이 없어요. 낮 구간에서 체감을 골라주세요.'}</dd>
+          <dd>{roomText ?? '아직 기록이 없어요. 사무실 구간에서 체감을 골라주세요.'}</dd>
         </div>
       </dl>
 

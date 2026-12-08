@@ -32,7 +32,7 @@ export function SettingsScreen({ places, settings, onPlace, onRemoveWork, onSett
             회사 지우기 (집과 같은 동네로 보기)
           </button>
         ) : (
-          <p className="sub">회사를 등록하지 않으면 점심·낮 구간도 집 동네 날씨로 봐요.</p>
+          <p className="sub">회사를 등록하지 않으면 사무실·점심도 집 동네 날씨로 봐요.</p>
         )}
         <p className="sub">바꾼 동네는 앞으로의 기록부터 적용돼요. 이미 저장한 기록은 그때 동네 날씨 그대로 남아요.</p>
       </section>
