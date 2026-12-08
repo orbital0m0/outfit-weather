@@ -183,11 +183,9 @@ export default function App() {
               aria-current={tab === t.id ? 'page' : undefined}
               onClick={() => go(t.id, { today: t.id === 'record' })}
             >
-              {!TOSS && (
-                <span className="ico">
-                  <Icon name={t.icon} />
-                </span>
-              )}
+              <span className="ico">
+                <Icon name={t.icon} />
+              </span>
               {t.label}
             </button>
           ))}

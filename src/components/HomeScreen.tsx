@@ -14,7 +14,7 @@ import { insideFeel, outdoorFeel, roomFeel } from '../lib/feel';
 import { RoutineCard } from './RoutineCard';
 import { ExpenseCard } from './ExpenseCard';
 import { TOSS } from '../lib/flavor';
-import { FaceSticker, WeatherSticker } from './Sticker';
+import { ComfortDot, SkyDot } from './Sticker';
 import { HIGHLIGHT, PlannerDate, TimeBars } from './Planner';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
@@ -73,8 +73,8 @@ function DayLine({
           <div className="strip-col" key={s.id} style={{ '--hl': HIGHLIGHT[i % HIGHLIGHT.length] } as CSSProperties}>
             <div className="strip-plot">{wx && <span className="strip-dot" style={{ top: y(wx.feelsLike) }} />}</div>
             {TOSS && wx && (
-              <span className="strip-sticker" style={{ '--tilt': `${(i % 2 ? 1 : -1) * (4 + i)}deg` } as CSSProperties}>
-                <WeatherSticker sky={segmentSky(weather[s.place.key]?.hours, s, wx.rain)} size={38} />
+              <span className="strip-sticker">
+                <SkyDot sky={segmentSky(weather[s.place.key]?.hours, s, wx.rain)} />
               </span>
             )}
             <span className="strip-feels">{wx ? `${wx.feelsLike}°` : '…'}</span>
@@ -232,7 +232,7 @@ export function HomeScreen({ store, places, settings, onGoRecord, onSettings }: 
                         <span className="mr-right">
                           {extras.length > 0 && <span className="mr-extra">{extras.join(', ')}</span>}
                           <span className={`badge ${c?.tone ?? ''}`}>
-                            {TOSS && x.past.comfort != null && <FaceSticker value={x.past.comfort} size={18} />}
+                            {TOSS && x.past.comfort != null && <ComfortDot value={x.past.comfort} small />}
                             {c?.label}
                           </span>
                         </span>

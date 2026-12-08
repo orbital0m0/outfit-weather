@@ -1,6 +1,7 @@
 /* 토스 버전 — 플래너 스킨 (리훈 이야기 다이어리 데일리 페이지 느낌)
    하얀 모눈 종이 한 장, 가는 회색 선, 세리프 날짜 "06. 01 / TUESDAY",
-   시간 눈금 위 형광펜 막대, 하트 체크(daily check), 미니 달력, 오른쪽 베이지 인덱스 탭.
+   시간 눈금 위 형광펜 막대, 하트 체크(daily check), 미니 달력, 기록 화면 오른쪽 월 인덱스 탭.
+   날씨·체감은 그림 없이 색 점으로.
    글꼴은 날짜·숫자 세리프 + 나머지 고운돋움 하나로. 색은 설정 > 다이어리 색(투톤 4가지).
    모든 규칙은 [data-flavor='toss'] 아래에만 있어서 개인용 화면에는 영향이 없다. */
 :root[data-flavor='toss'] {
@@ -124,7 +125,7 @@
 [data-flavor='toss'] .cover-chip { display: inline-flex; align-items: center; gap: 7px; }
 [data-flavor='toss'] .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line-strong); }
 [data-flavor='toss'] .badge { font-weight: 400; display: inline-flex; align-items: center; gap: 3px; }
-[data-flavor='toss'] .badge .sticker { filter: none; flex-shrink: 0; }
+
 [data-flavor='toss'] .seg-switch { background: var(--surface-2); }
 [data-flavor='toss'] .seg-switch button[aria-pressed='true'] { color: var(--c-deep); font-weight: 400; box-shadow: 0 0 0 1px var(--line-strong); }
 
@@ -148,14 +149,8 @@
 /* ── 체감 = 얼굴 스티커 ────────────────────── */
 [data-flavor='toss'] .comfort { border-color: var(--line); border-radius: var(--r-md); background: #fff; }
 [data-flavor='toss'] .comfort button { padding: 9px 0 7px; gap: 3px; font-size: 12px; background: #fff; }
-[data-flavor='toss'] .comfort button .sticker { transition: transform 200ms var(--ease); }
-[data-flavor='toss'] .comfort button[aria-pressed='true'] .sticker { transform: scale(1.12); }
+
 [data-flavor='toss'] .comfort button[aria-pressed='true'] span { font-weight: 400; }
-[data-flavor='toss'] .sticker {
-  overflow: visible;
-  filter: drop-shadow(1.3px 0 0 #fff) drop-shadow(-1.3px 0 0 #fff) drop-shadow(0 1.3px 0 #fff) drop-shadow(0 -1.3px 0 #fff)
-    drop-shadow(0 1px 1.2px rgba(60, 50, 40, 0.2));
-}
 
 /* ── daily check: 빈 동그라미 → 하트 ────────── */
 [data-flavor='toss'] .ck-box { border: 0; background: none !important; width: 20px; height: 22px; }
@@ -181,7 +176,7 @@
 [data-flavor='toss'] .strip-line,
 [data-flavor='toss'] .strip-plot { display: none; }
 [data-flavor='toss'] .strip-col + .strip-col { border-left: 1px solid var(--grid); }
-[data-flavor='toss'] .strip-sticker { display: block; transform: rotate(var(--tilt, -4deg)); line-height: 0; margin-bottom: 2px; }
+[data-flavor='toss'] .strip-sticker { display: block; margin-bottom: 4px; }
 [data-flavor='toss'] .strip-feels { font-family: var(--serif); font-weight: 600; font-size: 32px; letter-spacing: 0; color: #5a5652; margin-top: 0; }
 [data-flavor='toss'] .strip-mine { color: var(--c-deep); }
 [data-flavor='toss'] .strip-name {
@@ -251,13 +246,9 @@
   height: calc(var(--nav-h) - 2px); background: #fff; color: var(--ink); font-weight: 400;
   box-shadow: 0 0 0 1px var(--line-strong); clip-path: inset(0 -2px -2px -2px);
 }
-/* 아이콘 없이 탭마다 색만: 형광펜 색을 옅게 깔고, 지금 탭은 하얗게 올라오며 색 띠가 남는다 */
-[data-flavor='toss'] .tabbar button { font-size: 14px; color: var(--ink); background: color-mix(in srgb, var(--tabc) 55%, #fff); border-top: 0; }
-[data-flavor='toss'] .tabbar button:nth-child(1) { --tabc: #f4a3aa; }
-[data-flavor='toss'] .tabbar button:nth-child(2) { --tabc: #f3df7c; }
-[data-flavor='toss'] .tabbar button:nth-child(3) { --tabc: #a9c8f0; }
-[data-flavor='toss'] .tabbar button:nth-child(4) { --tabc: #cdea93; }
-[data-flavor='toss'] .tabbar button[aria-current='page'] { background: #fff; box-shadow: 0 0 0 1px var(--line-strong), inset 0 -6px 0 var(--tabc); }
+[data-flavor='toss'] .tabbar button[aria-current='page'] .ico { background: transparent; color: var(--c-deep); }
+[data-flavor='toss'] .tabbar .ico { height: 24px; }
+[data-flavor='toss'] .tabbar svg { width: 20px; height: 20px; }
 [data-flavor='toss'] .savebar { background: var(--bg); border-top: 1px solid var(--line-strong); }
 
 [data-flavor='toss'] .steps li.done { border-color: var(--c-sub); }
@@ -267,18 +258,8 @@
 [data-flavor='toss'] .progress span { background: var(--c); }
 
 /* ── 움직임: 막대는 형광펜으로 긋듯, 스티커는 톡 ── */
-@keyframes sticker-in {
-  0% { opacity: 0; transform: rotate(var(--tilt, -4deg)) scale(0.4); }
-  70% { opacity: 1; transform: rotate(var(--tilt, -4deg)) scale(1.1); }
-  100% { transform: rotate(var(--tilt, -4deg)) scale(1); }
-}
+@keyframes sticker-in { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
 @keyframes marker { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes wiggle {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.18) rotate(-9deg); }
-  65% { transform: scale(1.15) rotate(7deg); }
-  100% { transform: scale(1.12) rotate(0); }
-}
 @keyframes heart-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: no-preference) {
   [data-flavor='toss'] .strip-sticker { animation: sticker-in 420ms var(--ease) backwards; }
@@ -289,7 +270,7 @@
   [data-flavor='toss'] .tb-bar:nth-of-type(2) { animation-delay: 120ms; }
   [data-flavor='toss'] .tb-bar:nth-of-type(3) { animation-delay: 240ms; }
   [data-flavor='toss'] .tb-bar:nth-of-type(4) { animation-delay: 360ms; }
-  [data-flavor='toss'] .comfort button[aria-pressed='true'] .sticker { animation: wiggle 420ms var(--ease); }
+  [data-flavor='toss'] .comfort button[aria-pressed='true'] .cdot { animation: heart-pop 300ms var(--ease); }
   [data-flavor='toss'] .ck-item.on .ck-box { animation: heart-pop 300ms var(--ease); }
   [data-flavor='toss'] .tabbar button { transition: height 200ms var(--ease), background-color 200ms var(--ease); }
 }
@@ -303,3 +284,23 @@
 [data-flavor='toss'] .inside-title,
 [data-flavor='toss'] .wx .f b { font-weight: 400; }
 [data-flavor='toss'] .wx .t { font-family: var(--serif); font-weight: 600; font-size: 40px; font-feature-settings: 'lnum' 1; letter-spacing: 0; color: #5a5652; }
+
+/* ── 날씨·체감은 그림 대신 색만 ─────────────── */
+[data-flavor='toss'] .cdot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; background: var(--cd); }
+[data-flavor='toss'] .cdot.sm { width: 9px; height: 9px; margin-right: 2px; }
+[data-flavor='toss'] .cdot[data-v='-2'] { --cd: #6f9fd0; }
+[data-flavor='toss'] .cdot[data-v='-1'] { --cd: #b3d0ee; }
+[data-flavor='toss'] .cdot[data-v='0'] { --cd: #9fd1ae; }
+[data-flavor='toss'] .cdot[data-v='1'] { --cd: #f6c9a3; }
+[data-flavor='toss'] .cdot[data-v='2'] { --cd: #ec9a68; }
+[data-flavor='toss'] .comfort button { gap: 7px; padding: 12px 0 9px; }
+[data-flavor='toss'] .comfort button[aria-pressed='true'] .cdot { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--cd); }
+
+[data-flavor='toss'] .sky-dot { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+[data-flavor='toss'] .sky-dot i { width: 22px; height: 22px; border-radius: 50%; background: var(--sd); }
+[data-flavor='toss'] .sky-dot small { font-size: 11px; color: var(--muted); }
+[data-flavor='toss'] .sky-dot[data-sky='sun'] { --sd: #f6d66a; }
+[data-flavor='toss'] .sky-dot[data-sky='partly'] { --sd: linear-gradient(135deg, #f6d66a 50%, #dcdcdc 50%); }
+[data-flavor='toss'] .sky-dot[data-sky='cloud'] { --sd: #cfd3d8; }
+[data-flavor='toss'] .sky-dot[data-sky='rain'] { --sd: #8db6e3; }
+[data-flavor='toss'] .sky-dot[data-sky='moon'] { --sd: #9d97c9; }
