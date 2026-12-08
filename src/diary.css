@@ -236,19 +236,16 @@
 [data-flavor='toss'] .mc-legend span { display: inline-flex; align-items: center; gap: 5px; }
 [data-flavor='toss'] .mc-legend .mc-dot { margin: 0; }
 
-/* ── 아래 탭: 인덱스 탭 ──────────────────── */
+/* ── 아래 탭: 얇은 한 줄, 지금 탭만 색 ───── */
+[data-flavor='toss'] { --nav-h: 52px; }
 [data-flavor='toss'] .tabbar { background: #fff; border-top: 1px solid var(--line-strong); }
-[data-flavor='toss'] .tabbar .inner { gap: 5px; padding: 0 4px; align-items: start; }
+[data-flavor='toss'] .tabbar .inner { gap: 0; padding: 0; align-items: stretch; }
 [data-flavor='toss'] .tabbar button {
-  height: calc(var(--nav-h) - 10px); border-radius: 0 0 14px 14px; background: var(--tab); color: var(--muted); font-size: 12px; font-weight: 400;
+  flex-direction: row; gap: 5px; height: auto; background: none; border-radius: 0; color: var(--faint); font-size: 13px; font-weight: 400;
 }
-[data-flavor='toss'] .tabbar button[aria-current='page'] {
-  height: calc(var(--nav-h) - 2px); background: #fff; color: var(--ink); font-weight: 400;
-  box-shadow: 0 0 0 1px var(--line-strong); clip-path: inset(0 -2px -2px -2px);
-}
-[data-flavor='toss'] .tabbar button[aria-current='page'] .ico { background: transparent; color: var(--c-deep); }
-[data-flavor='toss'] .tabbar .ico { height: 24px; }
-[data-flavor='toss'] .tabbar svg { width: 20px; height: 20px; }
+[data-flavor='toss'] .tabbar button[aria-current='page'] { color: var(--c-deep); background: none; box-shadow: inset 0 2px 0 var(--c); }
+[data-flavor='toss'] .tabbar .ico { width: auto; height: auto; background: none !important; }
+[data-flavor='toss'] .tabbar svg { width: 18px; height: 18px; }
 [data-flavor='toss'] .savebar { background: var(--bg); border-top: 1px solid var(--line-strong); }
 
 [data-flavor='toss'] .steps li.done { border-color: var(--c-sub); }
@@ -272,7 +269,6 @@
   [data-flavor='toss'] .tb-bar:nth-of-type(4) { animation-delay: 360ms; }
   [data-flavor='toss'] .comfort button[aria-pressed='true'] .cdot { animation: heart-pop 300ms var(--ease); }
   [data-flavor='toss'] .ck-item.on .ck-box { animation: heart-pop 300ms var(--ease); }
-  [data-flavor='toss'] .tabbar button { transition: height 200ms var(--ease), background-color 200ms var(--ease); }
 }
 
 /* 세리프 숫자는 높이가 고른 숫자(lining)로 */
