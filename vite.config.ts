@@ -6,6 +6,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 // `npm run build`              → 개인용 PWA(dist/) + 토스 버전(dist/toss/)을 한 번에 (Vercel)
 // `npm run build:preview`      → 개인용 미리보기 단일 HTML (서비스워커 없음)
 // `npm run build:toss-preview` → 토스 버전 미리보기 단일 HTML
+// `npm run build:ait`          → 앱인토스 번들(dist-ait/ → <appName>.ait)
 // GitHub Pages는 /outfit-weather/ 아래에서 열리므로 BASE_PATH로 경로를 맞춘다 (Vercel은 기본값 '/')
 const base = process.env.BASE_PATH ?? '/';
 
@@ -17,7 +18,7 @@ function tossHtml(): Plugin {
       return html
         .replace('content="light dark"', 'content="light"')
         .replace(/<meta name="theme-color"[^>]*dark\)" \/>\n\s*/, '')
-        .replace(/<meta name="theme-color"[^>]*\/>/, '<meta name="theme-color" content="#fbf7ee" />')
+        .replace(/<meta name="theme-color"[^>]*\/>/, '<meta name="theme-color" content="#fdfcfb" />')
         // Pretendard 링크는 빼고, 앱에 묶은 손글씨 글꼴(main.tsx)을 쓴다
         .replace(/<link\s+rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net"[\s\S]*?\/>\s*<link\s+rel="stylesheet"[\s\S]*?\/>\s*/, '');
     },
@@ -27,8 +28,10 @@ function tossHtml(): Plugin {
 export default defineConfig(({ mode }) => {
   const toss = mode.startsWith('toss');
   const preview = mode.endsWith('preview');
+  // 앱인토스 번들: 토스 앱이 파일을 직접 여니 상대 경로로, PWA 없이
+  const ait = mode === 'toss-ait';
   return {
-    base: preview ? './' : toss ? `${base}toss/` : base,
+    base: preview || ait ? './' : toss ? `${base}toss/` : base,
     plugins: [
       react(),
       toss && tossHtml(),
@@ -55,7 +58,9 @@ export default defineConfig(({ mode }) => {
             },
           }),
     ],
-    build: preview
+    build: ait
+      ? { outDir: 'dist-ait', emptyOutDir: true }
+      : preview
       ? { outDir: toss ? 'dist-toss-preview' : 'dist-preview' }
       : toss
         ? { outDir: 'dist/toss', emptyOutDir: true }

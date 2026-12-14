@@ -50,6 +50,15 @@ npm run build               # 개인용(dist/) + 토스 버전(dist/toss/) 함�
 
 배포 주소: 개인용 `/`, 토스 버전 `/toss/`
 
+### 앱인토스 번들
+```bash
+npm run build:ait   # dist-ait/ 빌드 → <appName>.ait 생성 → 콘솔 '앱 출시'에 업로드
+```
+- 설정: `apps-in-toss.config.ts` (appName은 콘솔 앱 이름과 같아야 함, 카메라·사진 권한, 당겨서 새로고침 끔)
+- SDK: `@apps-in-toss/web-framework` 3.x. 토스 기능은 `src/lib/tossBridge.ts`에만 있고 이 빌드에서만 불러온다.
+- 뒤로가기: 지나온 탭으로 돌아가고, 오늘 화면에서 누르면 미니앱을 닫는다.
+- 확인할 것: 앱을 껐다 켜거나 새 번들을 올린 뒤에도 기록(IndexedDB)이 남는지. SDK에 Origin이 바뀔 때 쓰는 `Migration.getOriginStorage()`가 있다.
+
 ## Vercel 배포
 
 1. Vercel에서 **Add New → Project → Import Git Repository**로 이 저장소 선택

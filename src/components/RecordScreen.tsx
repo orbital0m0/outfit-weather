@@ -333,7 +333,7 @@ export function RecordScreen({ store, places, settings, onSettings, date, onDate
               {msg.text}
             </span>
             <button type="button" className="save-btn" onClick={save}>
-              저장
+              {date === today ? '오늘 기록 저장하기' : '이날 기록 저장하기'}
             </button>
           </div>
         </div>,

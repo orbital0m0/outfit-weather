@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Place, Settings } from './types';
 import { DEFAULT_SETTINGS, getStore } from './lib/db';
 import { toYMD } from './lib/dates';
@@ -13,6 +13,7 @@ import { placeFromDong } from './components/SetupParts';
 import { Icon, type IconName } from './components/Icon';
 import { TOSS, applyCover } from './lib/flavor';
 import { MonthIndex, YearMonth } from './components/Planner';
+import { onTossBack } from './lib/tossBridge';
 
 type Store = Awaited<ReturnType<typeof getStore>>;
 type Tab = 'home' | 'record' | 'todo' | 'review' | 'settings';
@@ -53,6 +54,23 @@ export default function App() {
   useEffect(() => {
     if (TOSS) applyCover(settings.cover);
   }, [settings.cover]);
+
+  // 토스 뒤로가기: 지나온 탭으로 돌아가고, 처음 화면(오늘)에서 누르면 미니앱을 닫는다
+  const tabHistory = useRef<Tab[]>([]);
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
+  useEffect(
+    () =>
+      onTossBack(() => {
+        const prev = tabHistory.current.pop() ?? (tabRef.current !== 'home' ? 'home' : undefined);
+        if (!prev) return false;
+        setDir('left');
+        setTab(prev);
+        window.scrollTo({ top: 0 });
+        return true;
+      }),
+    [],
+  );
 
   // 구간 카드에 보여줄 장소: 집, 회사, 최근에 쓴 다른 장소 몇 곳
   const chipPlaces = useMemo(() => {
@@ -114,6 +132,7 @@ export default function App() {
     if (opts?.today) setDate(toYMD(new Date()));
     if (t === tab) return;
     setDir(TABS.findIndex((x) => x.id === t) > TABS.findIndex((x) => x.id === tab) ? 'right' : 'left');
+    tabHistory.current = [...tabHistory.current.filter((x) => x !== tab), tab].slice(-4);
     setTab(t);
     window.scrollTo({ top: 0 });
   };
